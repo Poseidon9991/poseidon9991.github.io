@@ -91,6 +91,7 @@ export function initHeroSculpture(
     canvas,
     antialias: true,
     alpha: true,
+    preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

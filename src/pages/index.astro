@@ -31,6 +31,8 @@ import '../styles/global.css';
   </script>
 </head>
 <body>
+  <canvas id="ambientBg" class="ambient-bg" aria-hidden="true"></canvas>
+
   <div class="progress-rail" aria-hidden="true">
     <span class="progress-fill"></span>
   </div>
@@ -82,7 +84,10 @@ import '../styles/global.css';
       <div>
         <span class="hero-loc"><i aria-hidden="true"></i> Phnom Penh, Cambodia</span>
 
-        <h1 class="hero-title">Hoeng<br />Reaksa</h1>
+        <h1 class="hero-title">
+          <span class="line-mask"><span>Hoeng</span></span>
+          <span class="line-mask"><span>Reaksa</span></span>
+        </h1>
         <p class="hero-khmer" lang="km">ហុឹង រក្សា — អ្នកអភិវឌ្ឍន៍គេហទំព័រ</p>
 
         <p class="hero-lead">
@@ -90,7 +95,7 @@ import '../styles/global.css';
         </p>
 
         <div class="hero-actions">
-          <a class="btn-primary" href="#work">
+          <a class="btn-primary" href="#work" data-magnetic>
             Selected Work
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
           </a>
@@ -102,9 +107,9 @@ import '../styles/global.css';
         </div>
 
         <div class="hero-meta">
-          <div><strong>2+ yrs</strong><span>Production</span></div>
-          <div><strong id="heroRepoStat">14</strong><span>Public Repos</span></div>
-          <div><strong id="heroCfStat">2,061+</strong><span>Mod Downloads</span></div>
+          <div><strong data-count="2" data-suffix="+ yrs" data-format="plain">2+ yrs</strong><span>Production</span></div>
+          <div><strong id="heroRepoStat" data-count="14">14</strong><span>Public Repos</span></div>
+          <div><strong id="heroCfStat" data-count="2061" data-suffix="+">2,061+</strong><span>Mod Downloads</span></div>
         </div>
       </div>
 
@@ -539,26 +544,30 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
             <span class="edu-date">2024</span>
           </div>
 
-          <!-- Quiet Collapsible Console -->
-          <div class="console-wrap">
+          <!-- Quiet Collapsible Console (Smooth accordion) -->
+          <div class="console-wrap" id="consoleWrap">
             <button type="button" class="console-trigger" id="consoleToggle" aria-expanded="false" aria-controls="consoleBody">
               <span>$ console.sh — interactive terminal</span>
               <span id="consoleToggleLabel">Open +</span>
             </button>
-            <div class="console-panel" id="consoleBody" hidden>
-              <div class="quick-cmds" id="quickCmds">
-                <button type="button" data-cmd="whoami">whoami</button>
-                <button type="button" data-cmd="skills">skills</button>
-                <button type="button" data-cmd="mods">mods</button>
-                <button type="button" data-cmd="theme">theme</button>
-                <button type="button" data-cmd="flip">flip card</button>
-                <button type="button" data-cmd="sudo hire-me">sudo hire-me</button>
-                <button type="button" data-cmd="clear">clear</button>
-              </div>
-              <div class="shell-out" id="shellOut" aria-live="polite"></div>
-              <div class="in-row">
-                <span class="ps1" aria-hidden="true">❯</span>
-                <input id="shellIn" autocomplete="off" spellcheck="false" aria-label="Terminal input" placeholder="type help or click a command above..." />
+            <div class="console-accordion" id="consoleBody">
+              <div class="console-accordion-inner">
+                <div class="console-panel">
+                  <div class="quick-cmds" id="quickCmds">
+                    <button type="button" data-cmd="whoami">whoami</button>
+                    <button type="button" data-cmd="skills">skills</button>
+                    <button type="button" data-cmd="mods">mods</button>
+                    <button type="button" data-cmd="theme">theme</button>
+                    <button type="button" data-cmd="flip">flip card</button>
+                    <button type="button" data-cmd="sudo hire-me">sudo hire-me</button>
+                    <button type="button" data-cmd="clear">clear</button>
+                  </div>
+                  <div class="shell-out" id="shellOut" aria-live="polite"></div>
+                  <div class="in-row">
+                    <span class="ps1" aria-hidden="true">❯</span>
+                    <input id="shellIn" autocomplete="off" spellcheck="false" aria-label="Terminal input" placeholder="type help or click a command above..." />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -574,7 +583,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       <div>
         <button type="button" class="contact-email" id="copyEmail" aria-label="Copy email address hongraksa097@gmail.com">
           <span id="copyEmailTxt">hongraksa097@gmail.com</span>
-          <span style="font-family:var(--font-mono);font-size:13px;font-weight:600;" aria-hidden="true">Copy</span>
+          <span id="copyEmailBadge" style="font-family:var(--font-mono);font-size:13px;font-weight:600;transition:opacity 0.2s ease;" aria-hidden="true">Copy</span>
         </button>
       </div>
 
@@ -602,6 +611,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
   <script>
     import { initHeroSculpture, type PhotoStyle } from '../scripts/heroSculpture';
     import { initEffects, runThemeTransition } from '../scripts/effects';
+    import { initAmbientBg } from '../scripts/ambientBg';
 
     const esc = (s: unknown) =>
       String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
@@ -619,6 +629,8 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
     };
 
     const effects = initEffects();
+    const ambientBgEl = document.getElementById('ambientBg') as HTMLCanvasElement | null;
+    const ambientBg = ambientBgEl ? initAmbientBg(ambientBgEl) : null;
 
     /* Frameless 3D Portrait Card Slab */
     const canvas = document.getElementById('heroSculpture') as HTMLCanvasElement | null;
@@ -661,6 +673,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       if (iconMoon) iconMoon.hidden = !isDark;
       themeBtn?.setAttribute('aria-pressed', String(isDark));
       sculpture?.setTheme(isDark);
+      ambientBg?.setTheme(isDark);
     };
     syncThemeUI();
 
@@ -799,8 +812,8 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       const total = Object.values(counts).reduce((a, b) => a + b, 0);
       const max = Math.max(1, ...Object.values(counts));
       if (total > 0) {
-        if (totalEl) totalEl.textContent = total.toLocaleString('en-US');
-        if (heroCfEl) heroCfEl.textContent = `${total.toLocaleString('en-US')}+`;
+        if (totalEl) effects.animateCount(totalEl, total);
+        if (heroCfEl) effects.animateCount(heroCfEl, total, { suffix: '+' });
         sculpture?.updateStats({ downloads: `${total.toLocaleString('en-US')}+` });
       }
       rows.forEach(r => {
@@ -924,6 +937,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
             langsEl.innerHTML = top
               .map(([name, size]) => `<div class="lrow"><span>${esc(name)}</span><span class="ltrack"><i class="lbar" style="width:${Math.round((size / max) * 100)}%"></i></span><span class="lpct">${Math.round((size / total) * 100)}%</span></div>`)
               .join('');
+            effects.observeBars(langsEl);
           }
         }
         if (user.public_repos != null) {
@@ -974,9 +988,9 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       } catch (e) {}
     })();
 
-    /* Collapsible Console */
+    /* Collapsible Console (smooth grid-row accordion) */
+    const consoleWrap = document.getElementById('consoleWrap');
     const consoleToggle = document.getElementById('consoleToggle');
-    const consoleBody = document.getElementById('consoleBody');
     const consoleLabel = document.getElementById('consoleToggleLabel');
     const shellOut = document.getElementById('shellOut');
     const shellIn = document.getElementById('shellIn') as HTMLInputElement | null;
@@ -1013,16 +1027,16 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
     };
 
     consoleToggle?.addEventListener('click', () => {
-      if (!consoleBody || !consoleLabel) return;
-      const open = consoleBody.hidden;
-      consoleBody.hidden = !open;
+      if (!consoleWrap || !consoleLabel) return;
+      const open = !consoleWrap.classList.contains('is-open');
+      consoleWrap.classList.toggle('is-open', open);
       consoleToggle.setAttribute('aria-expanded', String(open));
       consoleLabel.textContent = open ? 'Close −' : 'Open +';
       if (open && !booted) {
         booted = true;
         addLine('Type help or select a command above.', 'line-meta');
       }
-      if (open) shellIn?.focus();
+      if (open) window.setTimeout(() => shellIn?.focus(), 200);
     });
 
     document.getElementById('quickCmds')?.addEventListener('click', e => {
@@ -1041,14 +1055,14 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       }
     });
 
-    /* Copy Email */
+    /* Copy Email with tactile checkmark feedback */
     document.getElementById('copyEmail')?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText('hongraksa097@gmail.com');
-        const txt = document.getElementById('copyEmailTxt');
-        if (txt) {
-          txt.textContent = 'Copied to clipboard';
-          window.setTimeout(() => (txt.textContent = 'hongraksa097@gmail.com'), 1800);
+        const badge = document.getElementById('copyEmailBadge');
+        if (badge) {
+          badge.textContent = '✓ Copied';
+          window.setTimeout(() => (badge.textContent = 'Copy'), 1800);
         }
         showToast('Copied hongraksa097@gmail.com');
       } catch (e) {

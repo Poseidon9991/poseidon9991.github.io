@@ -90,6 +90,22 @@ body {
   transition: background-color 0.28s var(--ease-out), color 0.28s var(--ease-out);
 }
 
+/* ── Ambient Topographic Flow-Field Background ────────────────── */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
 /* Subtle analog film grain (barely perceptible) */
 body::after {
   content: '';
@@ -233,6 +249,7 @@ button {
 }
 
 .nav-links {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 28px;
@@ -246,21 +263,8 @@ button {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--ink-3);
-  padding: 6px 0;
+  padding: 8px 0;
   transition: color 0.18s ease;
-}
-
-.nav-links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--ink);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.24s var(--ease-out);
 }
 
 .nav-links a:hover,
@@ -268,9 +272,24 @@ button {
   color: var(--ink);
 }
 
-.nav-links a.active::after {
-  transform: scaleX(1);
+/* Shared spring-sliding underline indicator (Header Nav & Filter Tabs) */
+.sliding-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
   background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.tab-row .sliding-indicator {
+  bottom: -1px;
 }
 
 .nav-actions {
@@ -686,8 +705,79 @@ html.js .reveal.is-in {
   color: var(--accent);
 }
 
-/* ── Editorial Filter Tabs (Underline style — no pill soup) ───── */
+/* ── Hero Entrance Choreography (Masked Line Reveals) ─────────── */
+@keyframes heroMaskUp {
+  from {
+    transform: translateY(105%);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes heroSlabIn {
+  from {
+    transform: translateY(20px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.line-mask > span {
+  display: inline-block;
+  animation: heroMaskUp 0.78s var(--ease-out) backwards;
+}
+
+.line-mask:nth-child(2) > span {
+  animation-delay: 0.09s;
+}
+
+.hero-loc { animation: heroFadeUp 0.6s var(--ease-out) 0.04s backwards; }
+.hero-khmer { animation: heroFadeUp 0.6s var(--ease-out) 0.18s backwards; }
+.hero-lead { animation: heroFadeUp 0.65s var(--ease-out) 0.24s backwards; }
+.hero-actions { animation: heroFadeUp 0.65s var(--ease-out) 0.3s backwards; }
+.hero-meta { animation: heroFadeUp 0.65s var(--ease-out) 0.38s backwards; }
+.sculpture-stage { animation: heroSlabIn 0.85s var(--ease-out) 0.16s backwards; }
+
+/* Tactile press micro-interaction */
+.btn-primary:active,
+.theme-btn:active,
+.stage-mode-btn:active,
+.slab-flip-btn:active,
+.sl-btn:active {
+  transform: scale(0.96) !important;
+}
+
+.btn-primary {
+  will-change: transform;
+  transition: transform 0.22s var(--ease-out), background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ── Editorial Filter Tabs (Shared sliding underline) ─────────── */
 .tab-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 22px;
@@ -709,27 +799,9 @@ html.js .reveal.is-in {
   transition: color 0.18s ease;
 }
 
-.tab-btn::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1.5px;
-  background: var(--ink);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.24s var(--ease-out);
-}
-
 .tab-btn:hover,
 .tab-btn.active {
   color: var(--ink);
-}
-
-.tab-btn.active::after {
-  transform: scaleX(1);
-  background: var(--accent);
 }
 
 /* ── Work Ledger (Open Rows + Expandable Case Studies) ────────── */
@@ -790,6 +862,73 @@ html.js .reveal.is-in {
   letter-spacing: 0.04em;
   color: var(--ink-3);
   margin-left: 4px;
+}
+
+/* Smooth hover hairline left accent tick on interactive rows */
+.work-row,
+.cf-row,
+.repo-row,
+.infra-row {
+  position: relative;
+}
+
+.work-row::before,
+.cf-row::before,
+.repo-row::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.26s var(--ease-out);
+  pointer-events: none;
+}
+
+.work-row:hover::before,
+.work-row.is-open::before,
+.cf-row:hover::before,
+.repo-row:hover::before {
+  transform: scaleY(1);
+}
+
+/* Scroll-triggered fill animations for CurseForge & GitHub bars */
+.cf-bar i,
+.lbar {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease-out), width 0.8s var(--ease-out);
+}
+
+.cf-bar.is-filled i,
+.ltrack.is-filled .lbar {
+  transform: scaleX(1);
+}
+
+/* Smooth console accordion transition */
+.console-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s var(--ease-out);
+}
+
+.console-wrap.is-open .console-accordion {
+  grid-template-rows: 1fr;
+}
+
+.console-accordion-inner {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .work-row::before,
+  .cf-row::before,
+  .repo-row::before {
+    display: none;
+  }
 }
 
 .work-row {
@@ -1422,6 +1561,9 @@ html.js .reveal.is-in {
   font-weight: 600;
   color: var(--ink);
   transition: color 0.16s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .r-desc {
@@ -1917,7 +2059,23 @@ html.js .reveal.is-in {
     transform: none !important;
     transition: none !important;
   }
-  .work-panel {
+  .line-mask > span,
+  .hero-loc,
+  .hero-khmer,
+  .hero-lead,
+  .hero-actions,
+  .hero-meta,
+  .sculpture-stage {
+    animation: none !important;
+  }
+  .cf-bar i,
+  .lbar {
+    transform: scaleX(1) !important;
+    transition: none !important;
+  }
+  .work-panel,
+  .console-accordion,
+  .sliding-indicator {
     transition: none !important;
   }
 }
