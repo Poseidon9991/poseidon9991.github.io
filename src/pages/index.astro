@@ -1,14 +1,11 @@
 ---
 import '@fontsource-variable/archivo/wght.css';
-import '@fontsource/nunito/400.css';
-import '@fontsource/nunito/500.css';
-import '@fontsource/nunito/600.css';
-import '@fontsource/nunito/700.css';
-import '@fontsource/nunito/800.css';
+import '@fontsource/zen-kaku-gothic-new/400.css';
+import '@fontsource/zen-kaku-gothic-new/500.css';
+import '@fontsource/zen-kaku-gothic-new/700.css';
 import '@fontsource/spline-sans-mono/600.css';
 import '@fontsource/spline-sans-mono/700.css';
 import '@fontsource/kantumruy-pro/600.css';
-import '@fontsource/zen-kaku-gothic-new/700.css';
 import '../styles/global.css';
 ---
 
@@ -18,8 +15,8 @@ import '../styles/global.css';
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hoeng Reaksa — Full-Stack Developer</title>
-  <meta name="description" content="Hoeng Reaksa, full-stack developer in Phnom Penh, Cambodia. Offline-first SFA apps, Laravel APIs, React & Next.js frontends, Go services, and Minecraft mods." />
-  <meta name="theme-color" content="#F5F2EB" />
+  <meta name="description" content="Hoeng Reaksa, full-stack developer in Phnom Penh, Cambodia. Offline-first SFA apps, Laravel & Go APIs, React & Next.js frontends, and open-source Minecraft mods." />
+  <meta name="theme-color" content="#F6F4EF" />
   <meta property="og:title" content="Hoeng Reaksa — Full-Stack Developer" />
   <meta property="og:description" content="Offline-first SFA apps, Laravel APIs, public GitHub repos, and CurseForge mods." />
   <meta property="og:type" content="website" />
@@ -34,20 +31,16 @@ import '../styles/global.css';
   </script>
 </head>
 <body>
-  <!-- Slim Top Reading Progress Bar -->
   <div class="progress-rail" aria-hidden="true">
     <span class="progress-fill"></span>
   </div>
 
-  <!-- Sticky Single-Row Editorial Header -->
+  <!-- Minimal Single-Row Header -->
   <header class="site-nav" id="siteNav">
     <div class="nav-inner">
       <a class="brand" href="#top" aria-label="Hoeng Reaksa home">
-        <span class="brand-mark" aria-hidden="true">HR</span>
-        <span class="brand-text">
-          Hoeng Reaksa
-          <span>Phnom Penh · KH</span>
-        </span>
+        <i class="brand-dot" aria-hidden="true"></i>
+        Hoeng Reaksa
       </a>
 
       <nav aria-label="Primary navigation">
@@ -56,835 +49,552 @@ import '../styles/global.css';
           <li><a href="#about">About</a></li>
           <li><a href="#experience">Experience</a></li>
           <li><a href="#opensource">Open Source</a></li>
-          <li><a href="#education">Education</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <span class="nav-chapter-pill" id="navChapterPill" aria-hidden="true">01 · Intro</span>
         <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle dark mode" aria-pressed="false">
-          <svg id="themeIconSun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg id="themeIconMoon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           <span class="t-label" id="themeLabel">Paper</span>
         </button>
         <button type="button" class="menu-btn" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navDrawer">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg id="menuIconOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+          <svg id="menuIconClose" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Mobile Navigation Drawer -->
   <div class="nav-drawer" id="navDrawer" aria-hidden="true">
-    <a href="#work">Work &amp; Mods <span>02</span></a>
-    <a href="#about">About &amp; Stack <span>03</span></a>
-    <a href="#experience">Experience <span>04</span></a>
-    <a href="#opensource">Open Source <span>05</span></a>
-    <a href="#education">Education &amp; Console <span>06</span></a>
-    <a href="#contact">Contact <span>07</span></a>
+    <a href="#work">Work <span>01</span></a>
+    <a href="#about">About <span>02</span></a>
+    <a href="#experience">Experience <span>03</span></a>
+    <a href="#opensource">Open Source <span>04</span></a>
+    <a href="#education">Education <span>05</span></a>
+    <a href="#contact">Contact <span>06</span></a>
   </div>
 
-  <main class="page-shell">
-    <!-- ═══════════ 01 · HERO + INTERACTIVE 3D THREE.JS SCULPTURE ═══════════ -->
+  <main class="container">
+    <!-- ═══════════ HERO ═══════════ -->
     <section class="hero" id="top" aria-label="Introduction">
-      <div class="hero-copy reveal is-in">
-        <div class="hero-eyebrow">
-          <span class="hero-dot" aria-hidden="true"></span>
-          Full-Stack Developer · Phnom Penh
-        </div>
+      <div>
+        <span class="hero-loc"><i aria-hidden="true"></i> Phnom Penh, Cambodia</span>
 
-        <h1 class="hero-title">
-          HOENG<br /><span class="accent">REAKSA</span>
-        </h1>
-
+        <h1 class="hero-title">Hoeng<br />Reaksa</h1>
         <p class="hero-khmer" lang="km">ហុឹង រក្សា — អ្នកអភិវឌ្ឍន៍គេហទំព័រ</p>
 
-        <p class="hero-desc">
-          I build <strong>offline-first sales apps</strong> and the <strong>Laravel &amp; Go APIs</strong> behind them for Cambodia's distribution businesses — plus open-source Minecraft mods on the side.
+        <p class="hero-lead">
+          Full-stack developer building <strong>offline-first field sales apps</strong>, <strong>Laravel &amp; Go APIs</strong>, and open-source Minecraft mods.
         </p>
 
-        <div class="hero-ctas">
-          <a class="btn btn-primary" href="#work">
-            View Case Studies
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#work">
+            Selected Work
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
           </a>
-          <a class="btn btn-secondary" href="#contact">Contact Me</a>
+          <div class="hero-sublinks">
+            <a class="text-link" href="#contact">Contact</a>
+            <a class="text-link" href="https://github.com/Poseidon9991" target="_blank" rel="me noopener">GitHub ↗</a>
+            <a class="text-link" href="https://t.me/ReaksaNamikaze" target="_blank" rel="me noopener">Telegram ↗</a>
+          </div>
         </div>
 
-        <div class="hero-links">
-          <a href="https://github.com/Poseidon9991" target="_blank" rel="me noopener">GitHub ↗</a>
-          <a href="https://t.me/ReaksaNamikaze" target="_blank" rel="me noopener">Telegram ↗</a>
-          <a href="https://www.linkedin.com/in/hoeng-reaksa-48b5842b3" target="_blank" rel="me noopener">LinkedIn ↗</a>
-          <a href="https://www.curseforge.com/members/reaksa9991mc/projects" target="_blank" rel="me noopener">CurseForge ↗</a>
-        </div>
-
-        <div class="hero-stats">
-          <div class="h-stat">
-            <strong>2+ yrs</strong>
-            <span>Production work</span>
-          </div>
-          <div class="h-stat">
-            <strong id="heroRepoStat">14+</strong>
-            <span>Public repos</span>
-          </div>
-          <div class="h-stat">
-            <strong id="heroCfStat">2,061+</strong>
-            <span>Mod downloads</span>
-          </div>
+        <div class="hero-meta">
+          <div><strong>2+ yrs</strong><span>Production</span></div>
+          <div><strong id="heroRepoStat">14</strong><span>Public Repos</span></div>
+          <div><strong id="heroCfStat">2,061+</strong><span>Mod Downloads</span></div>
         </div>
       </div>
 
-      <!-- Dedicated Framed Interactive 3D Portrait Card Slab -->
-      <div class="sculpture-stage reveal is-in" aria-label="Interactive 3D portrait card slab">
-        <div class="stage-bar">
-          <span class="stage-label"><i aria-hidden="true"></i> Portrait Card</span>
-          <div class="stage-modes" role="tablist" aria-label="Portrait print style">
-            <button type="button" role="tab" aria-selected="true" class="stage-mode-btn active" data-style="color">Color</button>
-            <button type="button" role="tab" aria-selected="false" class="stage-mode-btn" data-style="ink">Ink</button>
-          </div>
-        </div>
-
+      <!-- Frameless Floating 3D Portrait Card Slab -->
+      <div class="sculpture-stage" aria-label="Interactive 3D portrait card">
         <div class="sculpture-viewport" id="sculptureViewport">
-          <canvas id="heroSculpture" class="sculpture-canvas" aria-label="Interactive 3D Hoeng Reaksa portrait card — drag to orbit, click to flip to spec sheet"></canvas>
-          <span class="stage-pulse-badge" id="pulseBadge">Drag · Click to flip</span>
+          <canvas id="heroSculpture" class="sculpture-canvas" aria-label="Interactive 3D Hoeng Reaksa portrait slab — drag to rotate, click to flip"></canvas>
         </div>
-
-        <div class="stage-foot">
-          <span>Scroll reactive · <b>Three.js</b></span>
-          <button type="button" class="stage-pulse-btn" id="flipCardBtn">
-            Flip Card
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <div class="slab-controls" role="group" aria-label="Portrait card controls">
+          <div class="slab-toggle" role="tablist" aria-label="Photo treatment">
+            <button type="button" role="tab" aria-selected="true" class="stage-mode-btn active" data-style="color">Color</button>
+            <button type="button" role="tab" aria-selected="false" class="stage-mode-btn" data-style="ink">Mono</button>
+          </div>
+          <span class="slab-sep" aria-hidden="true"></span>
+          <button type="button" class="slab-flip-btn" id="flipCardBtn">
+            <span id="flipLabel">Spec Sheet</span>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
         </div>
       </div>
     </section>
-  </main>
 
-  <!-- Full-Bleed Velocity-Reactive Editorial Marquee -->
-  <div class="marquee-band" aria-hidden="true">
-    <div class="marquee-track" id="marqueeTrack">
-      <div class="marquee-group">
-        <span>Offline-First PWA</span><i class="m-dot"></i>
-        <span>Laravel APIs</span><i class="m-dot"></i>
-        <span>React &amp; Next.js</span><i class="m-dot"></i>
-        <span>Vue 3 &amp; Nuxt</span><i class="m-dot"></i>
-        <span>Go (Fiber)</span><i class="m-dot"></i>
-        <span>PostgreSQL &amp; MySQL</span><i class="m-dot"></i>
-        <span>Docker</span><i class="m-dot"></i>
-        <span>Java Forge Mods</span><i class="m-dot"></i>
-      </div>
-      <div class="marquee-group" aria-hidden="true">
-        <span>Offline-First PWA</span><i class="m-dot"></i>
-        <span>Laravel APIs</span><i class="m-dot"></i>
-        <span>React &amp; Next.js</span><i class="m-dot"></i>
-        <span>Vue 3 &amp; Nuxt</span><i class="m-dot"></i>
-        <span>Go (Fiber)</span><i class="m-dot"></i>
-        <span>PostgreSQL &amp; MySQL</span><i class="m-dot"></i>
-        <span>Docker</span><i class="m-dot"></i>
-        <span>Java Forge Mods</span><i class="m-dot"></i>
-      </div>
-    </div>
-  </div>
+    <!-- ═══════════ 01 · SELECTED WORK ═══════════ -->
+    <section class="section" id="work" aria-label="Selected work">
+      <div class="sec-grid">
+        <aside class="sec-rail reveal">
+          <span class="sec-index">01 / Work</span>
+          <h2 class="sec-title">Selected systems</h2>
+          <p class="sec-note">Production platforms built for Cambodian distribution teams, internal security, and Minecraft modpacks.</p>
+        </aside>
 
-  <div class="page-shell">
-    <!-- ═══════════ 02 · SELECTED WORK & CURSEFORGE MODS ═══════════ -->
-    <section class="section" id="work" aria-label="Selected work and CurseForge mods">
-      <div class="sec-head reveal">
         <div>
-          <span class="sec-eyebrow">02 · Selected Work <span class="jp">代表作品</span></span>
-          <h2 class="sec-title">Systems shipped to production</h2>
-          <p class="sec-lead">Real platforms built for field sales teams, internal security, cloud migrations, and Minecraft modpacks.</p>
-        </div>
-
-        <div class="filter-pills" id="workFilterBar" role="tablist" aria-label="Filter work sections">
-          <button type="button" role="tab" aria-selected="true" class="pill-btn active" data-wf="all">All</button>
-          <button type="button" role="tab" aria-selected="false" class="pill-btn" data-wf="prod">Production</button>
-          <button type="button" role="tab" aria-selected="false" class="pill-btn" data-wf="mods">CurseForge</button>
-          <button type="button" role="tab" aria-selected="false" class="pill-btn" data-wf="infra">Infra</button>
-        </div>
-      </div>
-
-      <!-- Production Case Studies -->
-      <div class="work-group" data-group="prod">
-        <div class="group-label">
-          <h3>Production Case Studies</h3>
-          <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">Private company work · described safely</span>
-        </div>
-
-        <div class="case-stack stagger-grid">
-          <article class="case-card fx-card reveal-clip">
-            <div class="case-head">
-              <div class="case-title-wrap">
-                <span class="case-num">01</span>
-                <div>
-                  <span class="case-meta">2025 · Mobile PWA · DaunPenh DC</span>
-                  <h4>Provida SFA: offline-first sales platform</h4>
-                </div>
-              </div>
-              <div class="case-tabs" role="tablist" aria-label="Provida SFA details">
-                <button type="button" class="case-tab active" data-drawer="none">Summary</button>
-                <button type="button" class="case-tab" data-drawer="flow">Sync Lab</button>
-                <button type="button" class="case-tab" data-drawer="code">Code</button>
-              </div>
+          <div class="work-group reveal">
+            <div class="sub-head">
+              <h3>Production Case Studies</h3>
+              <span>Click a row to expand</span>
             </div>
 
-            <p class="case-summary">
-              Sales reps in the field place orders without cellular signal. Every order queues on-device in IndexedDB with a stable idempotency key and replays safely when connectivity returns — zero duplicates, zero lost work. Includes customer visits, stock counts, order-status reports, and activity maps.
-            </p>
+            <!-- Case 01 (open by default so recruiters immediately see real engineering craft) -->
+            <div class="work-row is-open">
+              <button type="button" class="work-trigger" aria-expanded="true">
+                <span class="w-num">01</span>
+                <span>
+                  <span class="w-title">Provida SFA</span>
+                  <span class="w-role">Offline-first mobile sales platform · DaunPenh DC</span>
+                </span>
+                <span class="w-stack">Next.js · TypeScript · IndexedDB</span>
+                <span class="w-year">2025</span>
+                <span class="w-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="work-panel">
+                <div class="work-panel-inner">
+                  <div class="work-detail">
+                    <p class="wd-summary">
+                      Field sales reps place orders in areas without mobile signal. Orders queue locally in IndexedDB with a stable idempotency key and replay once connectivity returns — zero duplicates, zero lost work. Covers customer visits, stock counts, reporting, and activity maps.
+                    </p>
+                    <div class="flow-line">
+                      <div><b>01 Device</b><span>Saved to IndexedDB with UUID idempotency key.</span></div>
+                      <div><b>02 Dead Zone</b><span>Queued safely offline until signal returns.</span></div>
+                      <div><b>03 Sync</b><span>Replayed once to Laravel API — 0 duplicates.</span></div>
+                    </div>
 
-            <div class="tag-row">
-              <span class="tag">Next.js (PWA)</span>
-              <span class="tag">TypeScript</span>
-              <span class="tag">Tailwind CSS</span>
-              <span class="tag">IndexedDB Sync</span>
-            </div>
-
-            <div class="case-drawer" data-drawer-pane="flow">
-              <div class="flow-grid">
-                <div class="flow-step"><b>01 Device</b><span>Order saved to IndexedDB with UUID idempotency key.</span></div>
-                <div class="flow-step is-warn"><b>02 Dead Zone</b><span>Queued safely offline with zero data loss.</span></div>
-                <div class="flow-step is-ok"><b>03 Online Sync</b><span>Replayed once to Laravel API — 0 duplicates.</span></div>
-              </div>
-
-              <div class="sync-lab" id="syncLab" aria-label="Interactive offline order sync simulator">
-                <div class="sl-top">
-                  <span class="sl-title">Interactive Sync Lab</span>
-                  <div class="sl-controls">
-                    <button type="button" class="sl-btn is-online" id="slNetBtn">Signal: Online</button>
-                    <button type="button" class="sl-btn is-add" id="slAddBtn">+ Place Order</button>
-                    <button type="button" class="sl-btn" id="slSyncBtn">Flush Queue</button>
-                  </div>
-                </div>
-                <div class="sl-cols">
-                  <div class="sl-col">
-                    <span class="sl-col-head">IndexedDB Queue (<span id="slQCount">0</span>)</span>
-                    <div class="sl-list" id="slQueue"><span class="sl-empty">Queue clear — switch to Offline and place orders.</span></div>
-                  </div>
-                  <div class="sl-col">
-                    <span class="sl-col-head">Laravel API Ledger (<span id="slSCount">2</span> · 0 dup)</span>
-                    <div class="sl-list" id="slSynced">
-                      <span class="sl-item ok">✓ SO260401051 · key:idem_9a2c · 200 OK</span>
-                      <span class="sl-item ok">✓ TKH26100034 · key:idem_4f18 · 200 OK</span>
+                    <div class="sync-lab" aria-label="Interactive offline order sync simulator">
+                      <div class="sl-bar">
+                        <span class="sl-label">Try the sync queue</span>
+                        <div class="sl-actions">
+                          <button type="button" class="sl-btn is-online" id="slNetBtn">Online</button>
+                          <button type="button" class="sl-btn" id="slAddBtn">+ Place Order</button>
+                          <button type="button" class="sl-btn" id="slSyncBtn" disabled>Flush</button>
+                        </div>
+                      </div>
+                      <div class="sl-cols">
+                        <div>
+                          <div class="sl-head">Local Queue (<span id="slQCount">0</span>)</div>
+                          <div class="sl-list" id="slQueue"><span class="sl-empty">Empty — toggle Offline and place orders.</span></div>
+                        </div>
+                        <div>
+                          <div class="sl-head">API Ledger (<span id="slSCount">2</span> · 0 dup)</div>
+                          <div class="sl-list" id="slSynced">
+                            <span class="sl-item ok">✓ SO260401051 · idem_9a2c · 200</span>
+                            <span class="sl-item ok">✓ TKH26100034 · idem_4f18 · 200</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="case-drawer" data-drawer-pane="code">
-              <div class="code-box">
-                <div class="code-bar"><span>sync.worker.ts</span><span>Concept snippet</span></div>
-                <pre><code>// A stable idempotency key rides with every queued order,
-// so retrying after a flaky network can never create a duplicate.
-queue.enqueue('order.create', order.withIdempotencyKey());</code></pre>
-              </div>
-            </div>
-          </article>
-
-          <article class="case-card fx-card reveal-clip">
-            <div class="case-head">
-              <div class="case-title-wrap">
-                <span class="case-num">02</span>
-                <div>
-                  <span class="case-meta">2025 · API Platform · DaunPenh DC</span>
-                  <h4>Provida Report: Laravel backend &amp; Sage ERP sync</h4>
-                </div>
-              </div>
-              <div class="case-tabs" role="tablist" aria-label="Provida Report details">
-                <button type="button" class="case-tab active" data-drawer="none">Summary</button>
-                <button type="button" class="case-tab" data-drawer="flow">Flow</button>
-                <button type="button" class="case-tab" data-drawer="code">SQL</button>
-              </div>
-            </div>
-
-            <p class="case-summary">
-              The API powering the SFA app: order approval workflows synced with Sage ERP, per-customer sales dashboards, and rep-scoped mobile endpoints built on MySQL with JSON-scoped territories and Redis queues.
-            </p>
-
-            <div class="tag-row">
-              <span class="tag">Laravel</span>
-              <span class="tag">MySQL</span>
-              <span class="tag">Vue 3</span>
-              <span class="tag">Redis</span>
-            </div>
-
-            <div class="case-drawer" data-drawer-pane="flow">
-              <div class="flow-grid">
-                <div class="flow-step"><b>01 Mobile API</b><span>Rep-scoped auth and JSON territory filtering.</span></div>
-                <div class="flow-step is-warn"><b>02 Approval</b><span>Order validation queued cleanly through Redis.</span></div>
-                <div class="flow-step is-ok"><b>03 Sage ERP</b><span>Synced ledgers and live Vue 3 sales dashboards.</span></div>
-              </div>
-            </div>
-
-            <div class="case-drawer" data-drawer-pane="code">
-              <div class="code-box">
-                <div class="code-bar"><span>daily_summary.sql</span><span>Concept snippet</span></div>
-                <pre><code>-- Single-pass per-status counts over today's orders
+            <!-- Case 02 -->
+            <div class="work-row">
+              <button type="button" class="work-trigger" aria-expanded="false">
+                <span class="w-num">02</span>
+                <span>
+                  <span class="w-title">Provida Report</span>
+                  <span class="w-role">Laravel API &amp; Sage ERP sync platform · DaunPenh DC</span>
+                </span>
+                <span class="w-stack">Laravel · MySQL · Vue 3 · Redis</span>
+                <span class="w-year">2025</span>
+                <span class="w-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="work-panel">
+                <div class="work-panel-inner">
+                  <div class="work-detail">
+                    <p class="wd-summary">
+                      The backend powering the SFA app: order approval workflows synced with Sage ERP, per-customer sales dashboards, and rep-scoped mobile endpoints built on MySQL with JSON-scoped territories and Redis queues.
+                    </p>
+                    <pre class="code-snippet"><code>-- Single-pass per-status counts over today's orders
 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count</code></pre>
-              </div>
-            </div>
-          </article>
-
-          <article class="case-card fx-card reveal-clip">
-            <div class="case-head">
-              <div class="case-title-wrap">
-                <span class="case-num">03</span>
-                <div>
-                  <span class="case-meta">2025 · Security Service · Internal</span>
-                  <h4>TOTP Shield: self-hosted 2FA provider</h4>
+                  </div>
                 </div>
               </div>
-              <div class="case-tabs" role="tablist" aria-label="TOTP Shield details">
-                <button type="button" class="case-tab active" data-drawer="none">Summary</button>
-                <button type="button" class="case-tab" data-drawer="flow">Flow</button>
-                <button type="button" class="case-tab" data-drawer="code">API</button>
-              </div>
             </div>
 
-            <p class="case-summary">
-              Central two-factor authentication service that internal apps call via REST API. Handles QR enrollment, OTP verification at login, API app management, usage monitoring, and 3-role user administration.
-            </p>
-
-            <div class="tag-row">
-              <span class="tag">Rails 7.1</span>
-              <span class="tag">MariaDB</span>
-              <span class="tag">ROTP / Devise</span>
-              <span class="tag">Docker</span>
-            </div>
-
-            <div class="case-drawer" data-drawer-pane="flow">
-              <div class="flow-grid">
-                <div class="flow-step"><b>01 Enroll</b><span>POST /setup returns QR code and encrypted secret.</span></div>
-                <div class="flow-step is-warn"><b>02 Verify</b><span>POST /verify validates 6-digit TOTP codes.</span></div>
-                <div class="flow-step is-ok"><b>03 Admin</b><span>Three-role web dashboard with API key audit.</span></div>
-              </div>
-            </div>
-
-            <div class="case-drawer" data-drawer-pane="code">
-              <div class="code-box">
-                <div class="code-bar"><span>endpoints.http</span><span>Concept snippet</span></div>
-                <pre><code>POST /setup   → enrol user, return QR + secret
+            <!-- Case 03 -->
+            <div class="work-row">
+              <button type="button" class="work-trigger" aria-expanded="false">
+                <span class="w-num">03</span>
+                <span>
+                  <span class="w-title">TOTP Shield</span>
+                  <span class="w-role">Self-hosted two-factor authentication provider</span>
+                </span>
+                <span class="w-stack">Rails 7.1 · MariaDB · Docker</span>
+                <span class="w-year">2025</span>
+                <span class="w-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="work-panel">
+                <div class="work-panel-inner">
+                  <div class="work-detail">
+                    <p class="wd-summary">
+                      Central 2FA service consumed by internal apps over REST API. Handles QR enrollment, login OTP checks, API client registration, usage monitoring, and 3-role user administration.
+                    </p>
+                    <pre class="code-snippet"><code>POST /setup   → enrol user, return QR + secret
 POST /verify  → check 6-digit OTP at every login</code></pre>
+                  </div>
+                </div>
               </div>
             </div>
-          </article>
-        </div>
-      </div>
-
-      <!-- CurseForge Mods -->
-      <div class="work-group" data-group="mods" id="curseforge">
-        <div class="group-label">
-          <h3>CurseForge Minecraft Mods · Reaksa9991MC</h3>
-          <a href="https://www.curseforge.com/members/reaksa9991mc/projects" target="_blank" rel="me noopener">View profile →</a>
-        </div>
-
-        <div class="cf-stats reveal">
-          <div class="stat-tile is-highlight">
-            <strong id="cfTotalDl">2,061</strong>
-            <span>Total downloads</span>
           </div>
-          <div class="stat-tile">
-            <strong id="cfModCount">04</strong>
-            <span>Published mods</span>
+
+          <!-- CurseForge Ledger -->
+          <div class="work-group reveal" id="curseforge">
+            <div class="sub-head">
+              <h3>CurseForge Mods · Reaksa9991MC</h3>
+              <span class="big-metric"><span id="cfTotalDl">2,061</span><small>downloads</small></span>
+            </div>
+
+            <div class="cf-list">
+              <div class="cf-row" data-cf-slug="tacz-fracture-points-backpack-compatibility-addon">
+                <span class="cf-icon"><img src="/cf-logos/tacz-fracture-points-backpack-compatibility-addon.jpg" alt="[TaCZ] Fracture Point's BackPack Compatibility Addon" width="40" height="40" loading="lazy" /></span>
+                <div class="cf-info">
+                  <strong>[TaCZ] Fracture Point's BackPack Compatibility</strong>
+                  <span>Pull ammo directly from WARBORN backpacks during reloads</span>
+                </div>
+                <span class="cf-loader">Forge 1.20.1</span>
+                <div class="cf-stat"><span class="cf-dl-num" data-dl="1090">1,090</span><span class="cf-bar"><i class="cf-meter-bar" style="width:100%"></i></span></div>
+                <div class="cf-links">
+                  <a href="https://www.curseforge.com/minecraft/mc-mods/tacz-fracture-points-backpack-compatibility-addon" target="_blank" rel="noopener">Mod ↗</a>
+                  <a href="https://github.com/Poseidon9991/taczxfracturepointbackpack" target="_blank" rel="noopener">Code</a>
+                </div>
+              </div>
+
+              <div class="cf-row" data-cf-slug="tacz-travelers-backpack-compatibility-addon">
+                <span class="cf-icon"><img src="/cf-logos/tacz-travelers-backpack-compatibility-addon.png" alt="[TaCZ] Traveler's Backpack Compatibility Addon" width="40" height="40" loading="lazy" /></span>
+                <div class="cf-info">
+                  <strong>[TaCZ] Traveler's Backpack Compatibility</strong>
+                  <span>Reload &amp; HUD ammo count integration for Traveler's Backpacks</span>
+                </div>
+                <span class="cf-loader">Forge 1.20.1</span>
+                <div class="cf-stat"><span class="cf-dl-num" data-dl="508">508</span><span class="cf-bar"><i class="cf-meter-bar" style="width:47%"></i></span></div>
+                <div class="cf-links">
+                  <a href="https://www.curseforge.com/minecraft/mc-mods/tacz-travelers-backpack-compatibility-addon" target="_blank" rel="noopener">Mod ↗</a>
+                  <a href="https://github.com/Poseidon9991/taczxtravelerbackpack" target="_blank" rel="noopener">Code</a>
+                </div>
+              </div>
+
+              <div class="cf-row" data-cf-slug="zombie-custom-drops">
+                <span class="cf-icon"><img src="/cf-logos/zombie-custom-drops.png" alt="Configurable Zombie Drops" width="40" height="40" loading="lazy" /></span>
+                <div class="cf-info">
+                  <strong>Configurable Zombie Drops</strong>
+                  <span>Custom zombie loot tables, chances, and stack sizes via config</span>
+                </div>
+                <span class="cf-loader">Forge · NeoForge 1.21</span>
+                <div class="cf-stat"><span class="cf-dl-num" data-dl="417">417</span><span class="cf-bar"><i class="cf-meter-bar" style="width:38%"></i></span></div>
+                <div class="cf-links">
+                  <a href="https://www.curseforge.com/minecraft/mc-mods/zombie-custom-drops" target="_blank" rel="noopener">Mod ↗</a>
+                  <a href="https://github.com/Poseidon9991/zombie_custom_drop" target="_blank" rel="noopener">Code</a>
+                </div>
+              </div>
+
+              <div class="cf-row" data-cf-slug="directexperience">
+                <span class="cf-icon"><img src="/cf-logos/directexperience.png" alt="DirectExperience" width="40" height="40" loading="lazy" /></span>
+                <div class="cf-info">
+                  <strong>DirectExperience</strong>
+                  <span>Instant XP delivery with multipliers and Mending support</span>
+                </div>
+                <span class="cf-loader">1.18.2 – 1.21.4</span>
+                <div class="cf-stat"><span class="cf-dl-num" data-dl="46">46</span><span class="cf-bar"><i class="cf-meter-bar" style="width:10%"></i></span></div>
+                <div class="cf-links">
+                  <a href="https://www.curseforge.com/minecraft/mc-mods/directexperience" target="_blank" rel="noopener">Mod ↗</a>
+                  <a href="https://github.com/Poseidon9991/direct_xp" target="_blank" rel="noopener">Code</a>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="stat-tile">
-            <strong>1.18.2 – 1.21.4</strong>
-            <span>Forge &amp; NeoForge</span>
+
+          <!-- Infra Index -->
+          <div class="work-group reveal">
+            <div class="sub-head">
+              <h3>Infrastructure &amp; Internal Builds</h3>
+              <span>06 shipped</span>
+            </div>
+
+            <div class="infra-list">
+              <div class="infra-row">
+                <div class="infra-row-top"><h4>dbaas/</h4><span class="i-cat">Laravel · MariaDB</span></div>
+                <p>Managed database service on DP Cloud with automated provisioning.</p>
+              </div>
+              <div class="infra-row">
+                <div class="infra-row-top"><h4>dailyplus_migration/</h4><span class="i-cat">AWS EC2 → DP</span></div>
+                <p>Zero-downtime e-learning migration from AWS EC2 to DP Cloud.</p>
+              </div>
+              <div class="infra-row">
+                <div class="infra-row-top"><h4>ebookcambodia_migration/</h4><span class="i-cat">DO → DP</span></div>
+                <p>Production workload migrated cleanly from DigitalOcean to DP Cloud.</p>
+              </div>
+              <div class="infra-row">
+                <div class="infra-row-top"><h4>provida_analytics/</h4><span class="i-cat">Laravel 12 · Inertia</span></div>
+                <p>Distribution sales intelligence dashboard in Laravel and Vue.</p>
+              </div>
+              <div class="infra-row">
+                <div class="infra-row-top"><h4>iot_project/</h4><span class="i-cat">Python · PLC</span></div>
+                <p>Industrial controller bridge communicating directly with a PLC.</p>
+              </div>
+              <div class="infra-row">
+                <div class="infra-row-top"><h4>student_records/</h4><span class="i-cat">Vue.js · API</span></div>
+                <p>Enrollment and grading records interface for campus administration.</p>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div class="cf-grid stagger-grid">
-          <article class="cf-card fx-card reveal" data-cf-slug="tacz-fracture-points-backpack-compatibility-addon">
-            <div class="cf-top">
-              <span class="cf-loader">Forge 1.20.1</span>
-              <span class="cf-dl"><b class="cf-dl-num" data-dl="1090">1,090</b> DL</span>
-            </div>
-            <div class="cf-head">
-              <span class="cf-logo"><img src="/cf-logos/tacz-fracture-points-backpack-compatibility-addon.jpg" alt="[TaCZ] Fracture Point's BackPack Compatibility Addon logo" width="52" height="52" loading="lazy" /></span>
-              <h4>[TaCZ] Fracture Point's BackPack Compatibility Addon</h4>
-            </div>
-            <p>Lets TaCZ guns take ammo from WARBORN (Fracture Point) backpacks. Reloads pull from worn or carried packs, ammo boxes included.</p>
-            <div>
-              <div class="cf-meter-head"><span>Download share</span><b class="cf-dl-pct">53%</b></div>
-              <span class="cf-meter-track"><i class="cf-meter-bar" style="width: 100%"></i></span>
-            </div>
-            <div class="cf-links">
-              <a href="https://www.curseforge.com/minecraft/mc-mods/tacz-fracture-points-backpack-compatibility-addon" target="_blank" rel="noopener">CurseForge →</a>
-              <a href="https://github.com/Poseidon9991/taczxfracturepointbackpack" target="_blank" rel="noopener">Source →</a>
-            </div>
-          </article>
-
-          <article class="cf-card fx-card reveal" data-cf-slug="tacz-travelers-backpack-compatibility-addon">
-            <div class="cf-top">
-              <span class="cf-loader">Forge 1.20.1</span>
-              <span class="cf-dl"><b class="cf-dl-num" data-dl="508">508</b> DL</span>
-            </div>
-            <div class="cf-head">
-              <span class="cf-logo"><img src="/cf-logos/tacz-travelers-backpack-compatibility-addon.png" alt="[TaCZ] Traveler's Backpack Compatibility Addon logo" width="52" height="52" loading="lazy" /></span>
-              <h4>[TaCZ] Traveler's Backpack Compatibility Addon</h4>
-            </div>
-            <p>Lets TaCZ guns use ammo stored in Traveler's Backpacks. Reloading pulls from the backpack, HUD counts it, and locked slots stay untouched.</p>
-            <div>
-              <div class="cf-meter-head"><span>Download share</span><b class="cf-dl-pct">25%</b></div>
-              <span class="cf-meter-track"><i class="cf-meter-bar" style="width: 47%"></i></span>
-            </div>
-            <div class="cf-links">
-              <a href="https://www.curseforge.com/minecraft/mc-mods/tacz-travelers-backpack-compatibility-addon" target="_blank" rel="noopener">CurseForge →</a>
-              <a href="https://github.com/Poseidon9991/taczxtravelerbackpack" target="_blank" rel="noopener">Source →</a>
-            </div>
-          </article>
-
-          <article class="cf-card fx-card reveal" data-cf-slug="zombie-custom-drops">
-            <div class="cf-top">
-              <span class="cf-loader">Forge 1.20.1 / NeoForge 1.21.1</span>
-              <span class="cf-dl"><b class="cf-dl-num" data-dl="417">417</b> DL</span>
-            </div>
-            <div class="cf-head">
-              <span class="cf-logo"><img src="/cf-logos/zombie-custom-drops.png" alt="Configurable Zombie Drops logo" width="52" height="52" loading="lazy" /></span>
-              <h4>Configurable Zombie Drops</h4>
-            </div>
-            <p>Add custom item drops to zombies. Configure each item, drop probability, and stack size straight from config files.</p>
-            <div>
-              <div class="cf-meter-head"><span>Download share</span><b class="cf-dl-pct">20%</b></div>
-              <span class="cf-meter-track"><i class="cf-meter-bar" style="width: 38%"></i></span>
-            </div>
-            <div class="cf-links">
-              <a href="https://www.curseforge.com/minecraft/mc-mods/zombie-custom-drops" target="_blank" rel="noopener">CurseForge →</a>
-              <a href="https://github.com/Poseidon9991/zombie_custom_drop" target="_blank" rel="noopener">Source →</a>
-            </div>
-          </article>
-
-          <article class="cf-card fx-card reveal" data-cf-slug="directexperience">
-            <div class="cf-top">
-              <span class="cf-loader">Forge 1.18.2–1.20.1 / NeoForge 1.21.1–1.21.4</span>
-              <span class="cf-dl"><b class="cf-dl-num" data-dl="46">46</b> DL</span>
-            </div>
-            <div class="cf-head">
-              <span class="cf-logo"><img src="/cf-logos/directexperience.png" alt="DirectExperience logo" width="52" height="52" loading="lazy" /></span>
-              <h4>DirectExperience</h4>
-            </div>
-            <p>Sends XP straight to your bar from combat, mining, and bottles, with configurable multipliers and Mending support.</p>
-            <div>
-              <div class="cf-meter-head"><span>Download share</span><b class="cf-dl-pct">2%</b></div>
-              <span class="cf-meter-track"><i class="cf-meter-bar" style="width: 10%"></i></span>
-            </div>
-            <div class="cf-links">
-              <a href="https://www.curseforge.com/minecraft/mc-mods/directexperience" target="_blank" rel="noopener">CurseForge →</a>
-              <a href="https://github.com/Poseidon9991/direct_xp" target="_blank" rel="noopener">Source →</a>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <!-- Infra & Migrations -->
-      <div class="work-group" data-group="infra">
-        <div class="group-label">
-          <h3>Infrastructure, Migrations &amp; Internal Builds</h3>
-        </div>
-
-        <div class="infra-grid stagger-grid">
-          <article class="infra-card fx-card reveal">
-            <span class="infra-cat">DP Cloud</span>
-            <h4>dbaas/</h4>
-            <p>Managed database service on DP Cloud with automated provisioning and a Laravel backend.</p>
-            <span class="infra-stack">Laravel · MariaDB</span>
-          </article>
-
-          <article class="infra-card fx-card reveal">
-            <span class="infra-cat">Migration</span>
-            <h4>dailyplus_migration/</h4>
-            <p>Zero-downtime e-learning platform migration from AWS EC2 to DP Cloud infrastructure.</p>
-            <span class="infra-stack">AWS EC2 · DP Cloud</span>
-          </article>
-
-          <article class="infra-card fx-card reveal">
-            <span class="infra-cat">Migration</span>
-            <h4>ebookcambodia_migration/</h4>
-            <p>EbookCambodia production workload migrated cleanly from DigitalOcean to DP Cloud.</p>
-            <span class="infra-stack">DigitalOcean · Linux</span>
-          </article>
-
-          <article class="infra-card fx-card reveal">
-            <span class="infra-cat">Hardware</span>
-            <h4>iot_project/</h4>
-            <p>Connected industrial controller bridge built in Python communicating directly with a PLC.</p>
-            <span class="infra-stack">Python · PLC</span>
-          </article>
-
-          <article class="infra-card fx-card reveal">
-            <span class="infra-cat">Campus</span>
-            <h4>student_records/</h4>
-            <p>Student and instructor enrollment and grading records interface built in Vue.js.</p>
-            <span class="infra-stack">Vue.js · REST API</span>
-          </article>
-
-          <article class="infra-card fx-card reveal">
-            <span class="infra-cat">Analytics</span>
-            <h4>provida_analytics/</h4>
-            <p>Distribution sales intelligence dashboard powered by Laravel 12, Inertia, and Vue.</p>
-            <span class="infra-stack">Laravel 12 · Inertia</span>
-          </article>
         </div>
       </div>
     </section>
 
-    <!-- ═══════════ 03 · ABOUT & TECH STACK ═══════════ -->
+    <!-- ═══════════ 02 · ABOUT & STACK ═══════════ -->
     <section class="section" id="about" aria-label="About and tech stack">
-      <div class="sec-head reveal">
-        <div>
-          <span class="sec-eyebrow">03 · About &amp; Stack <span class="jp">プロフィール</span></span>
+      <div class="sec-grid">
+        <aside class="sec-rail reveal">
+          <span class="sec-index">02 / About</span>
           <h2 class="sec-title">End-to-end ownership</h2>
-        </div>
-      </div>
-
-      <div class="about-grid">
-        <div class="reveal">
-          <div class="about-media">
-            <div class="portrait-box">
-              <img src="/photo.jpg" alt="Hoeng Reaksa portrait" width="112" height="112" loading="lazy" />
-            </div>
-            <div class="about-id">
-              <strong>Hoeng Reaksa</strong>
-              <span>Full-Stack Developer · Phnom Penh</span>
-              <span style="color:var(--accent);font-weight:700;">UI → API → DB</span>
-            </div>
-          </div>
-
-          <div class="beat-tabs" id="beatTabs" role="tablist" aria-label="About chapters">
-            <button type="button" role="tab" aria-selected="true" class="pill-btn active" data-beat="craft">Craft</button>
-            <button type="button" role="tab" aria-selected="false" class="pill-btn" data-beat="journey">Journey</button>
-            <button type="button" role="tab" aria-selected="false" class="pill-btn" data-beat="modding">Modding</button>
-          </div>
-
-          <div class="beat-pane active" data-pane="craft">
-            <p>I'm a <em>full-stack developer</em> in Phnom Penh shipping production systems for Cambodia's distribution industry: a sales-force app that reps use on the road <em>without signal</em>, and the Laravel platform that approves, syncs, and reports those orders.</p>
-            <span class="beat-note">Focus: offline reliability &amp; clean interfaces</span>
-          </div>
-
-          <div class="beat-pane" data-pane="journey">
-            <p>I work at <em>DaunPenh Data Center</em> on production apps, a 2FA service, and cloud migrations. Before that I shipped web features at <em>QL Management</em>, and interned at <em>NPIC</em>.</p>
-            <span class="beat-note">2024 – Present · Cambodia</span>
-          </div>
-
-          <div class="beat-pane" data-pane="modding">
-            <p>On my own time I write <em>Java mods for Minecraft</em> published on CurseForge with over <em>2,000 downloads</em>. I also built <em>Reaksa Arcade</em>, a bilingual Flash game portal running in the browser via Ruffle.</p>
-            <span class="beat-note">Creator handle: Reaksa9991MC</span>
-          </div>
-        </div>
+        </aside>
 
         <div class="reveal">
-          <div class="filter-pills" id="skillTabs" role="tablist" aria-label="Skill categories">
-            <button type="button" role="tab" aria-selected="true" class="pill-btn active" data-sk="core">Core (8)</button>
-            <button type="button" role="tab" aria-selected="false" class="pill-btn" data-sk="fe">Frontend</button>
-            <button type="button" role="tab" aria-selected="false" class="pill-btn" data-sk="be">Backend</button>
-            <button type="button" role="tab" aria-selected="false" class="pill-btn" data-sk="data">Data</button>
-            <button type="button" role="tab" aria-selected="false" class="pill-btn" data-sk="ops">Delivery</button>
-            <button type="button" role="tab" aria-selected="false" class="pill-btn" data-sk="all">All</button>
+          <div class="about-prose">
+            <p>
+              I'm a full-stack developer based in Phnom Penh shipping software for Cambodia's distribution industry — <strong>mobile field apps that keep working without signal</strong>, and the Laravel, Rails, and Go services that sync, secure, and report behind them.
+            </p>
+            <p>
+              I currently work at <strong>DaunPenh Data Center</strong>. Outside work I build Java mods for Minecraft published on CurseForge and created <strong>Reaksa Arcade</strong>, a bilingual Flash game portal running in the browser via Ruffle.
+            </p>
           </div>
 
-          <div class="skill-deck" id="skillDeck">
-            <button type="button" class="skill-chip" data-cat="fe" data-core="1" data-info="Dashboards and internal tools at work."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="" loading="lazy" />React</button>
-            <button type="button" class="skill-chip" data-cat="fe" data-core="1" data-info="Runs the Provida SFA app — works offline and syncs orders later."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" alt="" loading="lazy" />Next.js</button>
-            <button type="button" class="skill-chip" data-cat="fe" data-core="1" data-info="Admin dashboards and reporting UIs at QL Management."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vuejs/vuejs-original.svg" alt="" loading="lazy" />Vue 3</button>
-            <button type="button" class="skill-chip hidden" data-cat="fe" data-info="Server-rendered Vue apps."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nuxtjs/nuxtjs-original.svg" alt="" loading="lazy" />Nuxt</button>
-            <button type="button" class="skill-chip hidden" data-cat="fe" data-info="This portfolio is built with Astro."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/astro/astro-original.svg" alt="" loading="lazy" />Astro</button>
-            <button type="button" class="skill-chip hidden" data-cat="fe" data-info="Mobile-first styling across production apps."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" alt="" loading="lazy" />Tailwind CSS</button>
-
-            <button type="button" class="skill-chip" data-cat="be" data-core="1" data-info="Backend for Provida Report, Sage sync, and managed DBaaS."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/laravel/laravel-original.svg" alt="" loading="lazy" />Laravel</button>
-            <button type="button" class="skill-chip hidden" data-cat="be" data-info="Powers TOTP Shield, our self-hosted 2FA service."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rails/rails-plain.svg" alt="" loading="lazy" />Ruby on Rails</button>
-            <button type="button" class="skill-chip hidden" data-cat="be" data-info="Internal tooling and lightweight services."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="" loading="lazy" />Node.js</button>
-            <button type="button" class="skill-chip" data-cat="be" data-core="1" data-info="Fast HTTP services at DaunPenh Data Center."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg" alt="" loading="lazy" />Go (Fiber)</button>
-            <button type="button" class="skill-chip" data-cat="be" data-core="1" data-info="Minecraft mods on Forge & NeoForge, plus poseidon-lib."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="" loading="lazy" />Java</button>
-            <button type="button" class="skill-chip hidden" data-cat="be" data-info="IoT PLC bridge and automation scripts."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="" loading="lazy" />Python</button>
-
-            <button type="button" class="skill-chip hidden" data-cat="data" data-info="Stores Provida orders and sales territories."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="" loading="lazy" />MySQL</button>
-            <button type="button" class="skill-chip" data-cat="data" data-core="1" data-info="Database behind several services at DaunPenh."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" alt="" loading="lazy" />PostgreSQL</button>
-            <button type="button" class="skill-chip hidden" data-cat="data" data-info="Behind TOTP Shield and the managed database service."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mariadb/mariadb-original.svg" alt="" loading="lazy" />MariaDB</button>
-            <button type="button" class="skill-chip hidden" data-cat="data" data-info="Used for flexible document workloads."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg" alt="" loading="lazy" />MongoDB</button>
-            <button type="button" class="skill-chip hidden" data-cat="data" data-info="Caching and job queues for Laravel and Go APIs."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg" alt="" loading="lazy" />Redis</button>
-
-            <button type="button" class="skill-chip" data-cat="ops" data-core="1" data-info="Containerized delivery for TOTP Shield and DP Cloud migrations."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="" loading="lazy" />Docker</button>
-            <button type="button" class="skill-chip hidden" data-cat="ops" data-info="Builds and deploys this portfolio via GitHub Pages."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/githubactions/githubactions-original.svg" alt="" loading="lazy" />GitHub Actions</button>
-            <button type="button" class="skill-chip hidden" data-cat="ops" data-info="Hosts Next.js applications."><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vercel/vercel-original.svg" alt="" loading="lazy" />Vercel</button>
-          </div>
-
-          <div class="skill-note" aria-live="polite">
-            <b id="skillNoteTitle">Tech Note</b>
-            <span id="skillInfo">Hover or tap any skill above to see where I use it in production.</span>
-          </div>
+          <dl class="stack-table">
+            <div class="stack-row">
+              <dt>Frontend</dt>
+              <dd>React, Next.js, Vue 3, Nuxt, Astro, TypeScript, Tailwind CSS</dd>
+            </div>
+            <div class="stack-row">
+              <dt>Backend</dt>
+              <dd>Laravel, Ruby on Rails, Go (Fiber), Node.js, Python, REST APIs</dd>
+            </div>
+            <div class="stack-row">
+              <dt>Data</dt>
+              <dd>PostgreSQL, MySQL, MariaDB, MongoDB, Redis, IndexedDB</dd>
+            </div>
+            <div class="stack-row">
+              <dt>Delivery</dt>
+              <dd>Docker, GitHub Actions, Vercel, Linux, AWS EC2, DP Cloud</dd>
+            </div>
+            <div class="stack-row">
+              <dt>Modding</dt>
+              <dd>Java, Forge 1.20.1, NeoForge 1.21+, Stonecutter</dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>
 
-    <!-- ═══════════ 04 · EXPERIENCE (COMPACT SCROLL-DRAWN TIMELINE) ═══════════ -->
+    <!-- ═══════════ 03 · EXPERIENCE ═══════════ -->
     <section class="section" id="experience" aria-label="Work experience">
-      <div class="sec-head reveal">
-        <div>
-          <span class="sec-eyebrow">04 · Experience <span class="jp">経歴</span></span>
-          <h2 class="sec-title">Where I've built</h2>
-        </div>
-      </div>
+      <div class="sec-grid">
+        <aside class="sec-rail reveal">
+          <span class="sec-index">03 / Experience</span>
+          <h2 class="sec-title">Career</h2>
+        </aside>
 
-      <div class="timeline" id="expTimeline">
-        <svg class="timeline-svg" viewBox="0 0 4 100" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="2" y1="0" x2="2" y2="100" stroke="var(--rule)" stroke-width="2.5" stroke-dasharray="4 4" />
-          <line id="tlDrawLine" x1="2" y1="0" x2="2" y2="100" stroke="var(--accent)" stroke-width="3" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" />
-        </svg>
+        <div class="timeline" id="expTimeline">
+          <svg class="timeline-svg" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="1" y1="0" x2="1" y2="100" stroke="var(--rule)" stroke-width="1.5" />
+            <line id="tlDrawLine" x1="1" y1="0" x2="1" y2="100" stroke="var(--accent)" stroke-width="2" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" />
+          </svg>
 
-        <article class="tl-item is-current reveal">
-          <div class="tl-head">
-            <span class="tl-period">08/2025 – Present</span>
-            <span class="tl-badge live">Current</span>
-          </div>
-          <h3>Software Developer</h3>
-          <p class="tl-org">DaunPenh Data Center</p>
-          <p class="tl-desc">Production apps and internal services: offline-first sales-force platform, reporting APIs, self-hosted 2FA, and cloud migrations.</p>
-          <div class="tag-row">
-            <span class="tag">Next.js</span><span class="tag">Laravel</span><span class="tag">Rails</span><span class="tag">Go</span><span class="tag">PostgreSQL</span><span class="tag">Docker</span>
-          </div>
-        </article>
+          <article class="tl-row reveal">
+            <span class="tl-date">08/2025 – Present</span>
+            <div class="tl-body">
+              <h3>Software Developer</h3>
+              <span class="tl-org">DaunPenh Data Center</span>
+              <p>Production web &amp; mobile systems: offline-first sales-force platform, reporting APIs, self-hosted 2FA, and cloud migrations.</p>
+              <span class="tl-stack">Next.js · Laravel · Rails · Go · PostgreSQL · Docker</span>
+            </div>
+          </article>
 
-        <article class="tl-item reveal">
-          <div class="tl-head">
-            <span class="tl-period">02/2025 – 08/2025</span>
-            <span class="tl-badge">Completed</span>
-          </div>
-          <h3>Web Developer</h3>
-          <p class="tl-org">QL Management Company</p>
-          <p class="tl-desc">Full-stack web features shipped alongside product and QA teams; focused on performance tuning and UX improvements.</p>
-          <div class="tag-row">
-            <span class="tag">Laravel</span><span class="tag">Vue</span><span class="tag">MySQL</span>
-          </div>
-        </article>
+          <article class="tl-row reveal">
+            <span class="tl-date">02/2025 – 08/2025</span>
+            <div class="tl-body">
+              <h3>Web Developer</h3>
+              <span class="tl-org">QL Management Company</span>
+              <p>Full-stack features shipped alongside product and QA teams, focused on performance tuning and interface clarity.</p>
+              <span class="tl-stack">Laravel · Vue 3 · MySQL</span>
+            </div>
+          </article>
 
-        <article class="tl-item reveal">
-          <div class="tl-head">
-            <span class="tl-period">2024</span>
-            <span class="tl-badge">Internship</span>
-          </div>
-          <h3>Web Developer Intern</h3>
-          <p class="tl-org">National Polytechnic Institute of Cambodia</p>
-          <p class="tl-desc">Web development fundamentals and team Git workflows; shipped first production Laravel + Vue features.</p>
-          <div class="tag-row">
-            <span class="tag">Laravel</span><span class="tag">Vue</span><span class="tag">MySQL</span>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ═══════════ 05 · OPEN SOURCE & GITHUB TELEMETRY ═══════════ -->
-    <section class="section" id="opensource" aria-label="Public GitHub repositories and stats">
-      <div class="sec-head reveal">
-        <div>
-          <span class="sec-eyebrow">05 · Open Source <span class="jp">公開コード</span></span>
-          <h2 class="sec-title">GitHub repositories</h2>
-          <p class="sec-lead">Live public data from <strong>github.com/Poseidon9991</strong>. Search, filter, or browse the source.</p>
-        </div>
-        <a class="btn btn-secondary" href="https://github.com/Poseidon9991?tab=repositories" target="_blank" rel="me noopener">View GitHub →</a>
-      </div>
-
-      <div class="gh-tiles reveal">
-        <div class="stat-tile">
-          <strong id="ghTileRepos">14</strong>
-          <span>Public repos</span>
-        </div>
-        <div class="stat-tile">
-          <strong id="ghTileSecondary">5</strong>
-          <span id="ghTileSecondaryLabel">Achievements</span>
-        </div>
-        <div class="stat-tile">
-          <strong id="ghTileFollowers">2</strong>
-          <span>Followers</span>
-        </div>
-      </div>
-
-      <div class="gh-badges reveal">
-        <div class="gh-panel-head" style="margin-bottom:0;">
-          <span>GitHub Achievements</span>
-          <a href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener" style="color:var(--accent);">5 Unlocked →</a>
-        </div>
-        <div class="gh-badges-grid">
-          <a class="gh-badge-card" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
-            <img src="/gh-badges/pull-shark.png" alt="Pull Shark badge" width="48" height="48" loading="lazy" />
-            <b>Pull Shark</b>
-            <span>Bronze · x2</span>
-          </a>
-          <a class="gh-badge-card" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
-            <img src="/gh-badges/pair-extraordinaire.png" alt="Pair Extraordinaire badge" width="48" height="48" loading="lazy" />
-            <b>Pair Extraordinaire</b>
-            <span>Co-authored</span>
-          </a>
-          <a class="gh-badge-card" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
-            <img src="/gh-badges/galaxy-brain.png" alt="Galaxy Brain badge" width="48" height="48" loading="lazy" />
-            <b>Galaxy Brain</b>
-            <span>Accepted answers</span>
-          </a>
-          <a class="gh-badge-card" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
-            <img src="/gh-badges/yolo.png" alt="YOLO badge" width="48" height="48" loading="lazy" />
-            <b>YOLO</b>
-            <span>Merged PR solo</span>
-          </a>
-          <a class="gh-badge-card" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
-            <img src="/gh-badges/quickdraw.png" alt="Quickdraw badge" width="48" height="48" loading="lazy" />
-            <b>Quickdraw</b>
-            <span>Closed fast</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="repo-toolbar reveal">
-        <input id="repoSearch" class="repo-search" type="search" placeholder="Search repositories (tacz, poseidon, arcade)..." aria-label="Search public repositories" />
-        <div class="filter-pills" id="repoFilters" role="group" aria-label="Filter repositories by language">
-          <button type="button" class="pill-btn active" data-filter="all">All</button>
-          <button type="button" class="pill-btn" data-filter="Java">Java / Mods</button>
-          <button type="button" class="pill-btn" data-filter="web">Web / JS</button>
-        </div>
-      </div>
-
-      <div class="repo-grid" id="ghRepos"></div>
-      <div class="repo-more-wrap" id="repoMoreWrap" hidden>
-        <button type="button" class="btn btn-secondary" id="repoMoreBtn">Show all repositories</button>
-      </div>
-
-      <div class="gh-split reveal">
-        <div class="gh-panel">
-          <div class="gh-panel-head"><span>Languages · public size</span></div>
-          <div class="lang-rows" id="ghLangs"></div>
-        </div>
-        <div class="gh-panel">
-          <div class="gh-panel-head">
-            <span>Public activity · 90 days</span>
-            <span id="heatReadout">Hover a cell</span>
-          </div>
-          <div class="heat" id="ghHeat" role="img" aria-label="GitHub public activity heat map for the last 90 days"></div>
+          <article class="tl-row reveal">
+            <span class="tl-date">2024</span>
+            <div class="tl-body">
+              <h3>Web Developer Intern</h3>
+              <span class="tl-org">National Polytechnic Institute of Cambodia</span>
+              <p>Team Git workflows and first production Laravel + Vue features shipped during final year.</p>
+              <span class="tl-stack">Laravel · Vue · MySQL</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- ═══════════ 06 · EDUCATION & INTERACTIVE CONSOLE ═══════════ -->
-    <section class="section" id="education" aria-label="Education and interactive console">
-      <div class="sec-head reveal">
-        <div>
-          <span class="sec-eyebrow">06 · Education <span class="jp">学歴・認定</span></span>
-          <h2 class="sec-title">Training &amp; certifications</h2>
-        </div>
-      </div>
+    <!-- ═══════════ 04 · OPEN SOURCE ═══════════ -->
+    <section class="section" id="opensource" aria-label="Open source and GitHub">
+      <div class="sec-grid">
+        <aside class="sec-rail reveal">
+          <span class="sec-index">04 / Open Source</span>
+          <h2 class="sec-title">GitHub</h2>
+          <p class="sec-note">Live public telemetry from <a class="text-link" href="https://github.com/Poseidon9991" target="_blank" rel="me noopener">@Poseidon9991 ↗</a></p>
+        </aside>
 
-      <div class="edu-grid stagger-grid">
-        <div class="edu-card fx-card reveal">
-          <span class="edu-logo"><img src="/school-nyp.svg" alt="Nanyang Polytechnic logo" loading="lazy" /></span>
-          <div class="edu-body">
-            <h3>Nanyang Polytechnic International, Singapore</h3>
-            <p>ASEAN and Republic of Korea TVET Mobility Program — IT Applications &amp; Development.</p>
-            <p class="edu-meta">01–02/2024 · Completed</p>
+        <div class="reveal">
+          <div class="gh-kpi">
+            <div><strong id="ghTileRepos">14</strong><span>Public Repos</span></div>
+            <div><strong id="ghTileSecondary">5</strong><span id="ghTileSecondaryLabel">Achievements</span></div>
+            <div><strong id="ghTileFollowers">2</strong><span>Followers</span></div>
           </div>
-        </div>
 
-        <div class="edu-card fx-card reveal">
-          <span class="edu-logo"><img src="/school-gzittc-emblem.png" alt="Guangzhou Industry and Trade Technician College logo" loading="lazy" /></span>
-          <div class="edu-body">
-            <h3>Guangzhou Industry and Trade Technician College</h3>
-            <p>ILO &amp; China South-South Cooperation: Internet of Things online training. Cert № GZITTC-IN20240055.</p>
-            <p class="edu-meta">12/2024 · Completed</p>
+          <div class="badges-inline" aria-label="GitHub achievements">
+            <a class="badge-item" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
+              <img src="/gh-badges/pull-shark.png" alt="Pull Shark" width="28" height="28" loading="lazy" /> Pull Shark ×2
+            </a>
+            <a class="badge-item" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
+              <img src="/gh-badges/pair-extraordinaire.png" alt="Pair Extraordinaire" width="28" height="28" loading="lazy" /> Pair Extraordinaire
+            </a>
+            <a class="badge-item" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
+              <img src="/gh-badges/galaxy-brain.png" alt="Galaxy Brain" width="28" height="28" loading="lazy" /> Galaxy Brain
+            </a>
+            <a class="badge-item" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
+              <img src="/gh-badges/yolo.png" alt="YOLO" width="28" height="28" loading="lazy" /> YOLO
+            </a>
+            <a class="badge-item" href="https://github.com/Poseidon9991?tab=achievements" target="_blank" rel="me noopener">
+              <img src="/gh-badges/quickdraw.png" alt="Quickdraw" width="28" height="28" loading="lazy" /> Quickdraw
+            </a>
           </div>
-        </div>
 
-        <div class="edu-card fx-card reveal">
-          <span class="edu-logo"><img src="/school-npic-emblem.png" alt="NPIC logo" loading="lazy" /></span>
-          <div class="edu-body">
-            <h3>National Polytechnic Institute of Cambodia</h3>
-            <p>Internship: practical web development and team collaboration. Thesis final score: 85/100.</p>
-            <p class="edu-meta">2024 · Completed</p>
+          <div class="repo-controls">
+            <input id="repoSearch" class="repo-search" type="search" placeholder="Filter repositories..." aria-label="Filter public repositories" />
+            <div class="tab-row" id="repoFilters" role="group" aria-label="Filter by language" style="border-bottom:0;margin-bottom:0;">
+              <button type="button" class="tab-btn active" data-filter="all">All</button>
+              <button type="button" class="tab-btn" data-filter="Java">Java</button>
+              <button type="button" class="tab-btn" data-filter="web">Web</button>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Clean Collapsible Interactive Terminal -->
-      <div class="console-toggle-card reveal">
-        <button type="button" class="console-toggle-bar" id="consoleToggle" aria-expanded="false" aria-controls="consoleBody">
-          <span style="display:inline-flex;align-items:center;gap:10px;">
-            <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span>console.sh — interactive terminal</span>
-          </span>
-          <span id="consoleToggleLabel">Open ▾</span>
-        </button>
-
-        <div class="console-body" id="consoleBody" hidden>
-          <div class="quick-cmds" id="quickCmds" aria-label="Quick terminal commands">
-            <button type="button" data-cmd="whoami">whoami</button>
-            <button type="button" data-cmd="skills">skills</button>
-            <button type="button" data-cmd="mods">mods</button>
-            <button type="button" data-cmd="repos">repos</button>
-            <button type="button" data-cmd="theme">theme</button>
-            <button type="button" data-cmd="pulse">pulse 3d</button>
-            <button type="button" data-cmd="sudo hire-me">sudo hire-me</button>
-            <button type="button" data-cmd="clear">clear</button>
+          <div id="ghRepos"></div>
+          <div class="repo-more" id="repoMoreWrap" hidden>
+            <button type="button" class="text-link" id="repoMoreBtn" style="border:0;background:transparent;padding:0;">Show all repositories</button>
           </div>
-          <div class="shell" id="shell">
-            <div class="shell-out" id="shellOut" aria-live="polite"></div>
-            <div class="in-row">
-              <span class="ps1" aria-hidden="true">❯</span>
-              <input id="shellIn" autocomplete="off" spellcheck="false" aria-label="Terminal command input" placeholder="type help, whoami, mods, goto work, theme, or press Tab..." />
+
+          <div class="gh-bottom">
+            <div>
+              <div class="gh-sub"><span>Languages</span></div>
+              <div class="lang-list" id="ghLangs"></div>
+            </div>
+            <div>
+              <div class="gh-sub"><span>90-day activity</span><span id="heatReadout">Hover a cell</span></div>
+              <div class="heat" id="ghHeat" role="img" aria-label="GitHub public activity heatmap"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ═══════════ 07 · CONTACT ═══════════ -->
-    <section class="section" id="contact" aria-label="Contact">
-      <div class="contact-box reveal">
-        <span class="sec-eyebrow">07 · Contact <span class="jp">お問い合わせ</span></span>
-        <h2 class="sec-title">Let's build something reliable.</h2>
-        <p class="sec-lead">Open to full-stack engineering roles, backend API work, and interesting collaborations.</p>
-        <p class="contact-khmer" lang="km">សូមទាក់ទងមក!</p>
+    <!-- ═══════════ 05 · EDUCATION ═══════════ -->
+    <section class="section" id="education" aria-label="Education and certifications">
+      <div class="sec-grid">
+        <aside class="sec-rail reveal">
+          <span class="sec-index">05 / Education</span>
+          <h2 class="sec-title">Training</h2>
+        </aside>
 
-        <ul class="contacts">
-          <li>
-            <a href="mailto:hongraksa097@gmail.com">
-              <span class="c-txt">hongraksa097@gmail.com</span>
-              <span class="c-arr" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <button type="button" id="copyEmail">
-              <span class="c-txt" id="copyEmailTxt">Copy Email Address</span>
-              <span class="c-arr" aria-hidden="true">⧉</span>
+        <div class="reveal">
+          <div class="edu-row">
+            <span class="edu-logo"><img src="/school-nyp.svg" alt="Nanyang Polytechnic" loading="lazy" /></span>
+            <div>
+              <h3>Nanyang Polytechnic International, Singapore</h3>
+              <p>ASEAN–ROK TVET Mobility Program — IT Applications &amp; Development</p>
+            </div>
+            <span class="edu-date">01–02/2024</span>
+          </div>
+
+          <div class="edu-row">
+            <span class="edu-logo"><img src="/school-gzittc-emblem.png" alt="Guangzhou ITTC" loading="lazy" /></span>
+            <div>
+              <h3>Guangzhou Industry and Trade Technician College</h3>
+              <p>ILO–China South-South Cooperation · IoT Online Training (GZITTC-IN20240055)</p>
+            </div>
+            <span class="edu-date">12/2024</span>
+          </div>
+
+          <div class="edu-row">
+            <span class="edu-logo"><img src="/school-npic-emblem.png" alt="NPIC" loading="lazy" /></span>
+            <div>
+              <h3>National Polytechnic Institute of Cambodia</h3>
+              <p>Web development internship · Thesis final score: 85/100</p>
+            </div>
+            <span class="edu-date">2024</span>
+          </div>
+
+          <!-- Quiet Collapsible Console -->
+          <div class="console-wrap">
+            <button type="button" class="console-trigger" id="consoleToggle" aria-expanded="false" aria-controls="consoleBody">
+              <span>$ console.sh — interactive terminal</span>
+              <span id="consoleToggleLabel">Open +</span>
             </button>
-          </li>
-          <li>
-            <a href="https://t.me/ReaksaNamikaze" target="_blank" rel="me noopener">
-              <span class="c-txt">t.me/ReaksaNamikaze</span>
-              <span class="c-arr" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.linkedin.com/in/hoeng-reaksa-48b5842b3" target="_blank" rel="me noopener">
-              <span class="c-txt">linkedin.com/in/hoeng-reaksa</span>
-              <span class="c-arr" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/Poseidon9991" target="_blank" rel="me noopener">
-              <span class="c-txt">github.com/Poseidon9991</span>
-              <span class="c-arr" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.curseforge.com/members/reaksa9991mc/projects" target="_blank" rel="me noopener">
-              <span class="c-txt">curseforge.com/reaksa9991mc</span>
-              <span class="c-arr" aria-hidden="true">→</span>
-            </a>
-          </li>
-        </ul>
+            <div class="console-panel" id="consoleBody" hidden>
+              <div class="quick-cmds" id="quickCmds">
+                <button type="button" data-cmd="whoami">whoami</button>
+                <button type="button" data-cmd="skills">skills</button>
+                <button type="button" data-cmd="mods">mods</button>
+                <button type="button" data-cmd="theme">theme</button>
+                <button type="button" data-cmd="flip">flip card</button>
+                <button type="button" data-cmd="sudo hire-me">sudo hire-me</button>
+                <button type="button" data-cmd="clear">clear</button>
+              </div>
+              <div class="shell-out" id="shellOut" aria-live="polite"></div>
+              <div class="in-row">
+                <span class="ps1" aria-hidden="true">❯</span>
+                <input id="shellIn" autocomplete="off" spellcheck="false" aria-label="Terminal input" placeholder="type help or click a command above..." />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
-  </div>
+
+    <!-- ═══════════ 06 · CONTACT ═══════════ -->
+    <section class="contact-section reveal" id="contact" aria-label="Contact">
+      <div class="contact-kicker">06 / Contact</div>
+      <h2 class="contact-heading">Let's build something that lasts.</h2>
+
+      <div>
+        <button type="button" class="contact-email" id="copyEmail" aria-label="Copy email address hongraksa097@gmail.com">
+          <span id="copyEmailTxt">hongraksa097@gmail.com</span>
+          <span style="font-family:var(--font-mono);font-size:13px;font-weight:600;" aria-hidden="true">Copy</span>
+        </button>
+      </div>
+
+      <div class="contact-row">
+        <a class="text-link" href="mailto:hongraksa097@gmail.com">Send Email ↗</a>
+        <a class="text-link" href="https://t.me/ReaksaNamikaze" target="_blank" rel="me noopener">Telegram ↗</a>
+        <a class="text-link" href="https://www.linkedin.com/in/hoeng-reaksa-48b5842b3" target="_blank" rel="me noopener">LinkedIn ↗</a>
+        <a class="text-link" href="https://github.com/Poseidon9991" target="_blank" rel="me noopener">GitHub ↗</a>
+        <a class="text-link" href="https://www.curseforge.com/members/reaksa9991mc/projects" target="_blank" rel="me noopener">CurseForge ↗</a>
+      </div>
+
+      <p class="contact-khmer" lang="km">សូមទាក់ទងមក!</p>
+    </section>
+  </main>
 
   <footer class="site-footer">
-    <span>© 2026 Hoeng Reaksa · Phnom Penh, Cambodia</span>
-    <a class="back-top" href="#top">Back to top ↑</a>
+    <div class="footer-inner">
+      <span>© 2026 Hoeng Reaksa · Phnom Penh</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -896,10 +606,8 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
     const esc = (s: unknown) =>
       String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
 
-    const formatRepoTitle = (name: string) =>
-      name.replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+    const formatRepoTitle = (name: string) => name.trim();
 
-    /* Toast helper */
     const toastEl = document.getElementById('toast');
     let toastTimer: number | undefined;
     const showToast = (msg: string) => {
@@ -910,27 +618,18 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2200);
     };
 
-    /* 1. Effects & Scroll Choreography */
     const effects = initEffects();
 
-    /* 2. Interactive Three.js 3D Portrait Card Slab */
+    /* Frameless 3D Portrait Card Slab */
     const canvas = document.getElementById('heroSculpture') as HTMLCanvasElement | null;
     const viewport = document.getElementById('sculptureViewport');
-    const pulseBadge = document.getElementById('pulseBadge');
-    let pulseBadgeTimer: number | undefined;
+    const flipLabel = document.getElementById('flipLabel');
 
     const sculpture =
       canvas && viewport
         ? initHeroSculpture(canvas, viewport, {
-            onFlip: showingBack => {
-              if (!pulseBadge) return;
-              pulseBadge.textContent = showingBack ? 'Back · Spec Sheet' : 'Front · Portrait';
-              pulseBadge.classList.add('is-pulsing');
-              window.clearTimeout(pulseBadgeTimer);
-              pulseBadgeTimer = window.setTimeout(() => {
-                pulseBadge.textContent = 'Drag · Click to flip';
-                pulseBadge.classList.remove('is-pulsing');
-              }, 1100);
+            onFlip: back => {
+              if (flipLabel) flipLabel.textContent = back ? 'Portrait' : 'Spec Sheet';
             },
           })
         : null;
@@ -949,7 +648,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
 
     document.getElementById('flipCardBtn')?.addEventListener('click', () => sculpture?.flipCard());
 
-    /* 3. Theme Toggle with Circular View-Transition VFX */
+    /* Theme Toggle (Paper <-> Obsidian) */
     const themeBtn = document.getElementById('themeToggle');
     const themeLabel = document.getElementById('themeLabel');
     const iconSun = document.getElementById('themeIconSun');
@@ -965,10 +664,10 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
     };
     syncThemeUI();
 
-    const toggleTheme = (originEvent?: MouseEvent) => {
-      const rect = themeBtn?.getBoundingClientRect();
-      const x = originEvent?.clientX ?? (rect ? rect.left + rect.width / 2 : window.innerWidth - 40);
-      const y = originEvent?.clientY ?? (rect ? rect.top + rect.height / 2 : 32);
+    const toggleTheme = (ev?: MouseEvent) => {
+      const r = themeBtn?.getBoundingClientRect();
+      const x = ev?.clientX ?? (r ? r.left + r.width / 2 : window.innerWidth - 40);
+      const y = ev?.clientY ?? (r ? r.top + r.height / 2 : 32);
       runThemeTransition(x, y, () => {
         const nextDark = document.documentElement.getAttribute('data-theme') !== 'dark';
         if (nextDark) document.documentElement.setAttribute('data-theme', 'dark');
@@ -981,97 +680,81 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
     };
     themeBtn?.addEventListener('click', e => toggleTheme(e));
 
-    /* 4. Mobile Drawer */
+    /* Mobile Drawer */
     const menuBtn = document.getElementById('menuBtn');
+    const menuIconOpen = document.getElementById('menuIconOpen');
+    const menuIconClose = document.getElementById('menuIconClose');
     const navDrawer = document.getElementById('navDrawer');
     const setDrawer = (open: boolean) => {
       if (!navDrawer || !menuBtn) return;
       navDrawer.classList.toggle('open', open);
       navDrawer.setAttribute('aria-hidden', String(!open));
       menuBtn.setAttribute('aria-expanded', String(open));
+      if (menuIconOpen) menuIconOpen.hidden = open;
+      if (menuIconClose) menuIconClose.hidden = !open;
       document.body.style.overflow = open ? 'hidden' : '';
     };
     menuBtn?.addEventListener('click', () => setDrawer(!navDrawer?.classList.contains('open')));
     navDrawer?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setDrawer(false)));
 
-    /* 5. Work Section Filter */
-    document.getElementById('workFilterBar')?.addEventListener('click', e => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-wf]');
-      if (!btn) return;
-      const wf = btn.dataset.wf || 'all';
-      document.querySelectorAll<HTMLButtonElement>('#workFilterBar [data-wf]').forEach(b => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      document.querySelectorAll<HTMLElement>('.work-group[data-group]').forEach(g => {
-        g.hidden = wf !== 'all' && g.dataset.group !== wf;
+    /* Expandable Work Ledger Rows */
+    document.querySelectorAll<HTMLElement>('.work-row').forEach(row => {
+      const btn = row.querySelector<HTMLButtonElement>('.work-trigger');
+      btn?.addEventListener('click', () => {
+        const open = !row.classList.contains('is-open');
+        row.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', String(open));
       });
     });
 
-    /* 6. Case Study Expandable Drawers (Summary stays visible!) */
-    document.querySelectorAll<HTMLElement>('.case-card').forEach(card => {
-      const tabs = card.querySelectorAll<HTMLButtonElement>('.case-tab');
-      const drawers = card.querySelectorAll<HTMLElement>('.case-drawer');
-      tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          const target = tab.dataset.drawer;
-          tabs.forEach(t => t.classList.toggle('active', t === tab));
-          drawers.forEach(d => d.classList.toggle('active', d.dataset.drawerPane === target));
-        });
-      });
-    });
-
-    /* 7. Interactive Sync Lab */
+    /* Interactive Sync Lab */
     let slOnline = true;
     let slOrderNo = 52;
+    let syncedCount = 2;
     const slQueueData: Array<{ id: string; key: string }> = [];
     const slNetBtn = document.getElementById('slNetBtn');
     const slQueueEl = document.getElementById('slQueue');
     const slSyncedEl = document.getElementById('slSynced');
     const slQCount = document.getElementById('slQCount');
     const slSCount = document.getElementById('slSCount');
-    let syncedCount = 2;
+
+    const slSyncBtn = document.getElementById('slSyncBtn') as HTMLButtonElement | null;
 
     const renderSlQueue = () => {
       if (slQCount) slQCount.textContent = String(slQueueData.length);
+      if (slSyncBtn) slSyncBtn.disabled = slQueueData.length === 0 || !slOnline;
       if (!slQueueEl) return;
       if (!slQueueData.length) {
-        slQueueEl.innerHTML = '<span class="sl-empty">Queue clear — switch to Offline and place orders.</span>';
+        slQueueEl.innerHTML = '<span class="sl-empty">Empty — toggle Offline and place orders.</span>';
         return;
       }
       slQueueEl.innerHTML = slQueueData
-        .map(item => `<span class="sl-item">⏳ ${esc(item.id)} · key:${esc(item.key)}</span>`)
+        .map(item => `<span class="sl-item">⏳ ${esc(item.id)} · ${esc(item.key)}</span>`)
         .join('');
     };
 
     const flushSlQueue = () => {
-      if (!slOnline) {
-        showToast('Offline — orders stay safely queued.');
-        return;
-      }
-      if (!slQueueData.length) {
-        showToast('Queue already empty.');
-        return;
-      }
+      if (!slOnline) return showToast('Offline — orders remain safely queued.');
+      if (!slQueueData.length) return showToast('Queue already empty.');
       while (slQueueData.length) {
         const item = slQueueData.shift()!;
         syncedCount++;
-        const row = document.createElement('span');
-        row.className = 'sl-item ok';
-        row.textContent = `✓ ${item.id} · key:${item.key} · 200 OK`;
-        slSyncedEl?.prepend(row);
+        const el = document.createElement('span');
+        el.className = 'sl-item ok';
+        el.textContent = `✓ ${item.id} · ${item.key} · 200`;
+        slSyncedEl?.prepend(el);
       }
       if (slSCount) slSCount.textContent = String(syncedCount);
       renderSlQueue();
-      showToast('Queue synced — 0 duplicates.');
+      showToast('Synced cleanly — 0 duplicates.');
     };
 
     slNetBtn?.addEventListener('click', () => {
       slOnline = !slOnline;
-      slNetBtn.textContent = slOnline ? 'Signal: Online' : 'Signal: Offline';
+      slNetBtn.textContent = slOnline ? 'Online' : 'Offline';
       slNetBtn.classList.toggle('is-online', slOnline);
       slNetBtn.classList.toggle('is-offline', !slOnline);
+      if (slSyncBtn) slSyncBtn.disabled = slQueueData.length === 0 || !slOnline;
       if (slOnline && slQueueData.length) flushSlQueue();
     });
 
@@ -1080,10 +763,10 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       const key = 'idem_' + Math.random().toString(16).slice(2, 6);
       if (slOnline) {
         syncedCount++;
-        const row = document.createElement('span');
-        row.className = 'sl-item ok';
-        row.textContent = `✓ ${id} · key:${key} · 200 OK`;
-        slSyncedEl?.prepend(row);
+        const el = document.createElement('span');
+        el.className = 'sl-item ok';
+        el.textContent = `✓ ${id} · ${key} · 200`;
+        slSyncedEl?.prepend(el);
         if (slSCount) slSCount.textContent = String(syncedCount);
       } else {
         slQueueData.push({ id, key });
@@ -1092,165 +775,67 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
     });
     document.getElementById('slSyncBtn')?.addEventListener('click', flushSlQueue);
 
-    /* 8. About Beat Tabs & Skill Inspector */
-    document.getElementById('beatTabs')?.addEventListener('click', e => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-beat]');
-      if (!btn) return;
-      const beat = btn.dataset.beat;
-      document.querySelectorAll<HTMLButtonElement>('#beatTabs [data-beat]').forEach(b => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      document.querySelectorAll<HTMLElement>('.beat-pane').forEach(p => {
-        p.classList.toggle('active', p.dataset.pane === beat);
-      });
-    });
-
-    const skillInfo = document.getElementById('skillInfo');
-    const skillNoteTitle = document.getElementById('skillNoteTitle');
-    document.getElementById('skillTabs')?.addEventListener('click', e => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sk]');
-      if (!btn) return;
-      const sk = btn.dataset.sk || 'core';
-      document.querySelectorAll<HTMLButtonElement>('#skillTabs [data-sk]').forEach(b => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      document.querySelectorAll<HTMLButtonElement>('#skillDeck .skill-chip').forEach(chip => {
-        const show =
-          sk === 'all' ||
-          (sk === 'core' && chip.dataset.core === '1') ||
-          chip.dataset.cat === sk;
-        chip.classList.toggle('hidden', !show);
-      });
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('#skillDeck .skill-chip').forEach(chip => {
-      const showNote = () => {
-        document.querySelectorAll('#skillDeck .skill-chip').forEach(c => c.classList.remove('is-active'));
-        chip.classList.add('is-active');
-        if (skillNoteTitle) skillNoteTitle.textContent = chip.textContent?.trim() || 'Tech Note';
-        if (skillInfo) skillInfo.textContent = chip.dataset.info || '';
-      };
-      chip.addEventListener('mouseenter', showNote);
-      chip.addEventListener('focus', showNote);
-      chip.addEventListener('click', showNote);
-    });
-
-    /* 9. Live CurseForge Stats Hydration */
+    /* Live CurseForge Hydration */
     (async () => {
-      const grid = document.querySelector('#curseforge .cf-grid');
-      let cards = [...document.querySelectorAll<HTMLElement>('.cf-card[data-cf-slug]')];
+      const rows = [...document.querySelectorAll<HTMLElement>('.cf-row[data-cf-slug]')];
       const totalEl = document.getElementById('cfTotalDl');
-      const countEl = document.getElementById('cfModCount');
       const heroCfEl = document.getElementById('heroCfStat');
       const counts: Record<string, number> = {};
-
-      cards.forEach(card => {
-        const slug = card.dataset.cfSlug || '';
-        const numEl = card.querySelector<HTMLElement>('.cf-dl-num');
-        counts[slug] = parseInt(numEl?.dataset.dl || '0', 10) || 0;
+      rows.forEach(r => {
+        counts[r.dataset.cfSlug || ''] = parseInt(r.querySelector<HTMLElement>('.cf-dl-num')?.dataset.dl || '0', 10) || 0;
       });
-
       try {
         const res = await fetch('https://api.curse.tools/v1/cf/mods/search?gameId=432&authorId=127367622', { cache: 'no-store' });
         if (res.ok) {
           const payload = await res.json();
           const mods = Array.isArray(payload?.data) ? payload.data : [];
-          const known = new Set(cards.map(c => c.dataset.cfSlug));
-
-          mods.forEach((mod: any) => {
-            if (!mod?.slug) return;
-            const liveDl = typeof mod.downloadCount === 'number' ? mod.downloadCount : 0;
-            counts[mod.slug] = Math.max(counts[mod.slug] || 0, liveDl);
-
-            if (!known.has(mod.slug) && grid) {
-              const card = document.createElement('article');
-              card.className = 'cf-card fx-card reveal is-in';
-              card.dataset.cfSlug = mod.slug;
-              const logoUrl = mod.logo?.url || '';
-              const modUrl = mod.links?.websiteUrl || `https://www.curseforge.com/minecraft/mc-mods/${mod.slug}`;
-              const ghUrl = mod.links?.sourceUrl || '';
-              card.innerHTML = `
-                <div class="cf-top">
-                  <span class="cf-loader">CurseForge Mod</span>
-                  <span class="cf-dl"><b class="cf-dl-num" data-dl="${liveDl}">${liveDl.toLocaleString('en-US')}</b> DL</span>
-                </div>
-                <div class="cf-head">
-                  ${logoUrl ? `<span class="cf-logo"><img src="${esc(logoUrl)}" alt="${esc(mod.name)} logo" width="52" height="52" loading="lazy" /></span>` : ''}
-                  <h4></h4>
-                </div>
-                <p></p>
-                <div>
-                  <div class="cf-meter-head"><span>Download share</span><b class="cf-dl-pct">0%</b></div>
-                  <span class="cf-meter-track"><i class="cf-meter-bar" style="width:10%"></i></span>
-                </div>
-                <div class="cf-links">
-                  <a href="${esc(modUrl)}" target="_blank" rel="noopener">CurseForge →</a>
-                  ${ghUrl ? `<a href="${esc(ghUrl)}" target="_blank" rel="noopener">Source →</a>` : ''}
-                </div>`;
-              const h4 = card.querySelector('h4');
-              const p = card.querySelector('p');
-              if (h4) h4.textContent = mod.name || mod.slug;
-              if (p) p.textContent = mod.summary || '';
-              grid.appendChild(card);
-              known.add(mod.slug);
-            }
+          mods.forEach((m: any) => {
+            if (!m?.slug) return;
+            counts[m.slug] = Math.max(counts[m.slug] || 0, typeof m.downloadCount === 'number' ? m.downloadCount : 0);
           });
-          cards = [...document.querySelectorAll<HTMLElement>('.cf-card[data-cf-slug]')];
         }
       } catch (e) {}
 
       const total = Object.values(counts).reduce((a, b) => a + b, 0);
       const max = Math.max(1, ...Object.values(counts));
-      if (countEl) countEl.textContent = String(cards.length).padStart(2, '0');
-      if (totalEl && total > 0) totalEl.textContent = total.toLocaleString('en-US');
-      if (heroCfEl && total > 0) heroCfEl.textContent = `${total.toLocaleString('en-US')}+`;
-      if (total > 0) sculpture?.updateStats({ downloads: `${total.toLocaleString('en-US')}+` });
-
-      cards.forEach(card => {
-        const slug = card.dataset.cfSlug || '';
-        const dl = counts[slug] || 0;
-        const numEl = card.querySelector('.cf-dl-num');
-        const pctEl = card.querySelector('.cf-dl-pct');
-        const barEl = card.querySelector<HTMLElement>('.cf-meter-bar');
-        if (numEl) numEl.textContent = dl.toLocaleString('en-US');
-        if (pctEl && total > 0) pctEl.textContent = `${Math.round((dl / total) * 100)}%`;
-        if (barEl) barEl.style.width = `${Math.max(8, Math.round((dl / max) * 100))}%`;
+      if (total > 0) {
+        if (totalEl) totalEl.textContent = total.toLocaleString('en-US');
+        if (heroCfEl) heroCfEl.textContent = `${total.toLocaleString('en-US')}+`;
+        sculpture?.updateStats({ downloads: `${total.toLocaleString('en-US')}+` });
+      }
+      rows.forEach(r => {
+        const dl = counts[r.dataset.cfSlug || ''] || 0;
+        const n = r.querySelector('.cf-dl-num');
+        const b = r.querySelector<HTMLElement>('.cf-meter-bar');
+        if (n) n.textContent = dl.toLocaleString('en-US');
+        if (b) b.style.width = `${Math.max(8, Math.round((dl / max) * 100))}%`;
       });
     })();
 
-    /* 10. GitHub Repositories (Paginated 6 + Live API Hydration) */
+    /* Live GitHub Repositories Ledger */
     const REPO_DESCS: Record<string, string> = {
-      'Simple-Enemy-Mod-ClassSystem': 'Minecraft mod for TaCZ: NPC soldiers in 8 classes with 10 armor sets and night raids.',
-      'poseidon-lib': 'Shared utilities library for Forge 1.20.1 and NeoForge 1.21.1 mods.',
-      'taczxtravelerbackpack': "Reload & HUD ammo compatibility addon for TaCZ and Traveler's Backpack.",
-      'taczxfracturepointbackpack': "Reload & ammo-box compatibility addon for TaCZ and WARBORN backpacks.",
-      'zombie_custom_drop': 'Configurable extra item drops, chances, and stack sizes for zombie mobs.',
-      'flashgame_retro_emulator_game': 'Reaksa Arcade — bilingual English/Khmer Flash game portal via Ruffle.',
-      'poseidon9991.github.io': 'This portfolio built with Astro and interactive Three.js.',
+      'Simple-Enemy-Mod-ClassSystem': 'NPC soldiers in 8 classes with 10 armor sets and night raids.',
+      'poseidon-lib': 'Shared utilities library for Forge 1.20.1 & NeoForge 1.21.1.',
+      'taczxtravelerbackpack': "Reload & HUD ammo support for TaCZ + Traveler's Backpack.",
+      'taczxfracturepointbackpack': 'Reload & ammo-box support for TaCZ + WARBORN backpacks.',
+      'zombie_custom_drop': 'Configurable extra zombie drops, chances, and stack sizes.',
+      'flashgame_retro_emulator_game': 'Reaksa Arcade — bilingual Flash game portal via Ruffle.',
+      'poseidon9991.github.io': 'Personal portfolio built with Astro and Three.js.',
     };
-
-    const FALLBACK_REPOS = Object.entries(REPO_DESCS).map(([name, description]) => ({
+    let currentRepos: any[] = Object.entries(REPO_DESCS).map(([name, description]) => ({
       name,
       description,
       language: name.includes('flashgame') ? 'JavaScript' : name.includes('github.io') ? 'Astro' : 'Java',
-      stargazers_count: 0,
-      forks_count: 0,
       html_url: `https://github.com/Poseidon9991/${name}`,
-      updated_at: '2026-10-18',
     }));
+    let repoFilter = 'all';
+    let repoSearch = '';
+    let showAll = false;
 
     const reposEl = document.getElementById('ghRepos');
     const repoMoreWrap = document.getElementById('repoMoreWrap');
     const repoMoreBtn = document.getElementById('repoMoreBtn');
     const searchIn = document.getElementById('repoSearch') as HTMLInputElement | null;
-    let currentRepos: any[] = FALLBACK_REPOS.slice();
-    let repoFilter = 'all';
-    let repoSearch = '';
-    let showAllRepos = false;
 
     const renderRepos = () => {
       if (!reposEl) return;
@@ -1259,47 +844,35 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
         if (repoFilter === 'Java' && r.language !== 'Java') return false;
         if (repoFilter === 'web' && r.language === 'Java') return false;
         if (!q) return true;
-        const desc = (r.description || REPO_DESCS[r.name] || '').toLowerCase();
-        return r.name.toLowerCase().includes(q) || desc.includes(q) || (r.language || '').toLowerCase().includes(q);
+        const d = (r.description || REPO_DESCS[r.name] || '').toLowerCase();
+        return r.name.toLowerCase().includes(q) || d.includes(q) || (r.language || '').toLowerCase().includes(q);
       });
-
-      const limit = showAllRepos || q ? filtered.length : 6;
-      const visible = filtered.slice(0, limit);
-
+      const visible = filtered.slice(0, showAll || q ? filtered.length : 6);
       if (!visible.length) {
-        reposEl.innerHTML = '<p style="color:var(--ink-muted);margin:0;">No matching public repositories found.</p>';
+        reposEl.innerHTML = '<p style="color:var(--ink-3);font-size:14px;padding:18px 0;">No matching repositories.</p>';
         if (repoMoreWrap) repoMoreWrap.hidden = true;
         return;
       }
-
       reposEl.innerHTML = visible
         .map(r => {
-          const desc = r.description || REPO_DESCS[r.name] || 'Public repository by Poseidon9991.';
-          const upd = String(r.updated_at || '').slice(0, 10);
-          return `<a class="repo-card" href="${esc(r.html_url)}" target="_blank" rel="noopener">
-            <div class="repo-head">
-              <span class="repo-name">${esc(formatRepoTitle(r.name))}</span>
-              <span class="repo-lang">${esc(r.language || 'Code')}</span>
-            </div>
-            <p class="repo-desc">${esc(desc)}</p>
-            <div class="repo-foot">
-              <span>${upd ? esc(upd) : 'Public'}${r.stargazers_count > 0 ? ` · ★ ${r.stargazers_count}` : ''}${r.forks_count > 0 ? ` · ${r.forks_count} forks` : ''}</span>
-              <span class="repo-go">Open →</span>
-            </div>
+          const desc = r.description || REPO_DESCS[r.name] || 'Public repository.';
+          return `<a class="repo-row" href="${esc(r.html_url)}" target="_blank" rel="noopener">
+            <span class="r-name">${esc(formatRepoTitle(r.name))}</span>
+            <span class="r-desc">${esc(desc)}</span>
+            <span class="r-lang">${esc(r.language || 'Code')}</span>
+            <span class="r-arr" aria-hidden="true">↗</span>
           </a>`;
         })
         .join('');
-
       if (repoMoreWrap && repoMoreBtn) {
-        const hasMore = filtered.length > 6 && !q;
-        repoMoreWrap.hidden = !hasMore;
-        repoMoreBtn.textContent = showAllRepos ? 'Show fewer' : `Show all ${filtered.length} repositories`;
+        repoMoreWrap.hidden = filtered.length <= 6 || Boolean(q);
+        repoMoreBtn.textContent = showAll ? 'Show fewer' : `Show all ${filtered.length} original repos`;
       }
     };
     renderRepos();
 
     repoMoreBtn?.addEventListener('click', () => {
-      showAllRepos = !showAllRepos;
+      showAll = !showAll;
       renderRepos();
     });
     document.getElementById('repoFilters')?.addEventListener('click', e => {
@@ -1332,13 +905,12 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
             renderRepos();
           }
           const stars = repos.reduce((s: number, r: any) => s + (r.stargazers_count || 0), 0);
-          const secVal = document.getElementById('ghTileSecondary');
-          const secLbl = document.getElementById('ghTileSecondaryLabel');
           if (stars > 0) {
-            if (secVal) secVal.textContent = String(stars);
-            if (secLbl) secLbl.textContent = 'Stars earned';
+            const sv = document.getElementById('ghTileSecondary');
+            const sl = document.getElementById('ghTileSecondaryLabel');
+            if (sv) sv.textContent = String(stars);
+            if (sl) sl.textContent = 'Stars';
           }
-
           const langsEl = document.getElementById('ghLangs');
           if (langsEl) {
             const langs: Record<string, number> = {};
@@ -1350,26 +922,21 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
             const max = top.length ? top[0][1] : 1;
             const total = top.reduce((s, l) => s + l[1], 0) || 1;
             langsEl.innerHTML = top
-              .map(
-                ([name, size]) => `<div class="lrow">
-                  <span>${esc(name)}</span>
-                  <span class="ltrack"><i class="lbar" style="width:${Math.round((size / max) * 100)}%"></i></span>
-                  <span class="lpct">${Math.round((size / total) * 100)}%</span>
-                </div>`
-              )
+              .map(([name, size]) => `<div class="lrow"><span>${esc(name)}</span><span class="ltrack"><i class="lbar" style="width:${Math.round((size / max) * 100)}%"></i></span><span class="lpct">${Math.round((size / total) * 100)}%</span></div>`)
               .join('');
           }
         }
-
-        const rEl = document.getElementById('ghTileRepos');
-        const hRepo = document.getElementById('heroRepoStat');
-        const fEl = document.getElementById('ghTileFollowers');
         if (user.public_repos != null) {
+          const rEl = document.getElementById('ghTileRepos');
+          const hr = document.getElementById('heroRepoStat');
           if (rEl) rEl.textContent = String(user.public_repos);
-          if (hRepo) hRepo.textContent = `${user.public_repos}`;
+          if (hr) hr.textContent = String(user.public_repos);
           sculpture?.updateStats({ repos: user.public_repos });
         }
-        if (user.followers != null && fEl) fEl.textContent = String(user.followers);
+        if (user.followers != null) {
+          const fe = document.getElementById('ghTileFollowers');
+          if (fe) fe.textContent = String(user.followers);
+        }
 
         const heatEl = document.getElementById('ghHeat');
         const readout = document.getElementById('heatReadout');
@@ -1397,7 +964,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
             else if (c >= 3) cell.className = 'l3';
             else if (c >= 2) cell.className = 'l2';
             else if (c >= 1) cell.className = 'l1';
-            cell.title = `${key}: ${c} public event${c === 1 ? '' : 's'}`;
+            cell.title = `${key}: ${c} event${c === 1 ? '' : 's'}`;
             cell.addEventListener('mouseenter', () => {
               if (readout) readout.textContent = `${key} · ${c}`;
             });
@@ -1407,70 +974,42 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       } catch (e) {}
     })();
 
-    /* 11. Collapsible Interactive Console (starts cleanly at top!) */
+    /* Collapsible Console */
     const consoleToggle = document.getElementById('consoleToggle');
     const consoleBody = document.getElementById('consoleBody');
     const consoleLabel = document.getElementById('consoleToggleLabel');
     const shellOut = document.getElementById('shellOut');
     const shellIn = document.getElementById('shellIn') as HTMLInputElement | null;
-    let consoleBooted = false;
+    let booted = false;
 
     const addLine = (text: string, cls = '') => {
       if (!shellOut) return;
       const div = document.createElement('div');
-      div.className = `line ${cls}`;
+      div.className = cls;
       div.textContent = text;
       shellOut.appendChild(div);
       shellOut.scrollTop = shellOut.scrollHeight;
     };
 
     const cmds: Record<string, () => void> = {
-      help: () => addLine('Commands: whoami · skills · mods · repos · theme · pulse · sudo hire-me · clear', 'line-meta'),
-      whoami: () => addLine('Hoeng Reaksa — Full-Stack Developer @ DaunPenh Data Center, Phnom Penh, KH.', 'line-ok'),
-      skills: () => addLine('React · Next.js · Vue 3 · Laravel · Rails · Go (Fiber) · PostgreSQL · MySQL · Redis · Docker · Java', ''),
-      mods: () => {
-        const tot = document.getElementById('cfTotalDl')?.textContent || '2,061';
-        addLine(`CurseForge (Reaksa9991MC): ${tot}+ downloads across TaCZ addons, Zombie Drops & DirectExperience.`, 'line-ok');
-      },
-      repos: () => {
-        const n = document.getElementById('ghTileRepos')?.textContent || '14';
-        addLine(`github.com/Poseidon9991 — ${n} public repositories & 5 GitHub achievements.`, ''),
-        effects.scrollTo('#opensource');
-      },
-      theme: () => {
-        toggleTheme();
-        addLine('Theme toggled.', 'line-ok');
-      },
-      pulse: () => {
-        effects.scrollTo('#top');
-        sculpture?.flipCard();
-        addLine('3D portrait card flipped.', 'line-ok');
-      },
-      'sudo hire-me': () => {
-        addLine('Access granted! Reach out: hongraksa097@gmail.com | t.me/ReaksaNamikaze', 'line-ok');
-      },
-      clear: () => {
-        if (shellOut) shellOut.innerHTML = '';
-      },
+      help: () => addLine('whoami · skills · mods · theme · flip · sudo hire-me · clear', 'line-meta'),
+      whoami: () => addLine('Hoeng Reaksa — Full-Stack Developer @ DaunPenh Data Center, Phnom Penh.', 'line-ok'),
+      skills: () => addLine('React · Next.js · Vue 3 · Laravel · Rails · Go · PostgreSQL · MySQL · Redis · Docker · Java', ''),
+      mods: () => addLine(`CurseForge (Reaksa9991MC): ${document.getElementById('cfTotalDl')?.textContent || '2,061'}+ downloads.`, 'line-ok'),
+      theme: () => { toggleTheme(); addLine('Theme toggled.', 'line-ok'); },
+      flip: () => { effects.scrollTo('#top'); sculpture?.flipCard(); addLine('3D card flipped.', 'line-ok'); },
+      'sudo hire-me': () => addLine('hongraksa097@gmail.com | t.me/ReaksaNamikaze', 'line-ok'),
+      clear: () => { if (shellOut) shellOut.innerHTML = ''; },
     };
 
     const runCmd = (raw: string) => {
       const clean = raw.trim().toLowerCase();
       if (!clean) return;
       if (clean !== 'clear') addLine(`❯ ${raw.trim()}`, 'line-cmd');
-      if (clean === 'pulse 3d') return cmds.pulse();
-      if (clean.startsWith('goto ')) {
-        const target = clean.slice(5).trim();
-        const el = document.getElementById(target);
-        if (el) {
-          effects.scrollTo('#' + target);
-          addLine(`Jumping to #${target}...`, 'line-ok');
-        } else addLine(`Unknown section: ${target}`, 'line-err');
-        return;
-      }
+      if (clean === 'flip card') return cmds.flip();
       const fn = cmds[clean];
       if (fn) fn();
-      else addLine(`Command not found: ${clean} (try 'help')`, 'line-err');
+      else addLine(`Unknown command: ${clean} (try 'help')`, 'line-err');
     };
 
     consoleToggle?.addEventListener('click', () => {
@@ -1478,11 +1017,10 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       const open = consoleBody.hidden;
       consoleBody.hidden = !open;
       consoleToggle.setAttribute('aria-expanded', String(open));
-      consoleLabel.textContent = open ? 'Close ▴' : 'Open ▾';
-      if (open && !consoleBooted) {
-        consoleBooted = true;
-        addLine('Type help or tap a quick command above.', 'line-meta');
-        if (shellOut) shellOut.scrollTop = 0;
+      consoleLabel.textContent = open ? 'Close −' : 'Open +';
+      if (open && !booted) {
+        booted = true;
+        addLine('Type help or select a command above.', 'line-meta');
       }
       if (open) shellIn?.focus();
     });
@@ -1498,24 +1036,23 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
         shellIn.value = '';
       } else if (e.key === 'Tab') {
         e.preventDefault();
-        const low = shellIn.value.trim().toLowerCase();
-        const match = Object.keys(cmds).find(k => k.startsWith(low));
+        const match = Object.keys(cmds).find(k => k.startsWith(shellIn.value.trim().toLowerCase()));
         if (match) shellIn.value = match;
       }
     });
 
-    /* 12. Copy Email */
+    /* Copy Email */
     document.getElementById('copyEmail')?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText('hongraksa097@gmail.com');
         const txt = document.getElementById('copyEmailTxt');
         if (txt) {
-          txt.textContent = 'Copied email!';
-          window.setTimeout(() => (txt.textContent = 'Copy Email Address'), 1800);
+          txt.textContent = 'Copied to clipboard';
+          window.setTimeout(() => (txt.textContent = 'hongraksa097@gmail.com'), 1800);
         }
         showToast('Copied hongraksa097@gmail.com');
       } catch (e) {
-        showToast('Email: hongraksa097@gmail.com');
+        showToast('hongraksa097@gmail.com');
       }
     });
   </script>
