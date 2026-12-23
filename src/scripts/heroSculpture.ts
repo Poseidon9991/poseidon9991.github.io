@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 
-export type SculptureMode = 'monolith' | 'lattice' | 'signal';
+export type PhotoStyle = 'color' | 'ink';
 
 export interface HeroSculptureHandle {
-  setMode: (mode: SculptureMode) => void;
+  setPhotoStyle: (style: PhotoStyle) => void;
+  flipCard: () => void;
   setTheme: (isDark: boolean) => void;
   triggerPulse: () => void;
+  updateStats: (stats: { repos?: number | string; downloads?: string }) => void;
   destroy: () => void;
 }
 
@@ -16,24 +18,62 @@ interface Spark {
   maxLife: number;
 }
 
-function makeToonRamp(): THREE.DataTexture {
-  const data = new Uint8Array([84, 172, 255]);
-  const tex = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
-  tex.minFilter = THREE.NearestFilter;
-  tex.magFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
+function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
 }
 
-function makeEdges(geo: THREE.BufferGeometry, mat: THREE.LineBasicMaterial, threshold = 20): THREE.LineSegments {
-  return new THREE.LineSegments(new THREE.EdgesGeometry(geo, threshold), mat);
+function makeRoundedSlabShape(w: number, h: number, r: number): THREE.Shape {
+  const x = -w / 2;
+  const y = -h / 2;
+  const s = new THREE.Shape();
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+function makeChipTexture(label: string, bg: string, fg: string, border: string): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = bg;
+  roundRectPath(ctx, 8, 8, 240, 112, 22);
+  ctx.fill();
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = border;
+  ctx.stroke();
+
+  ctx.fillStyle = fg;
+  ctx.font = '800 52px "Spline Sans Mono", ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 128, 66);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
 }
 
 export function initHeroSculpture(
   canvas: HTMLCanvasElement,
   viewport: HTMLElement,
   opts?: {
+    onFlip?: (showingBack: boolean) => void;
     onPulse?: () => void;
   }
 ): HeroSculptureHandle {
@@ -45,217 +85,591 @@ export function initHeroSculpture(
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
-  camera.position.set(0, 0.2, 7.15);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
+  camera.position.set(0, 0.08, 7.95);
 
-  /* Lighting tailored for Tokyo Risograph cel-shading */
-  const ambient = new THREE.AmbientLight(0xffffff, 0.95);
+  /* Crisp studio lighting for tactile print slab */
+  const ambient = new THREE.AmbientLight(0xffffff, 1.35);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.85);
-  keyLight.position.set(4, 5, 6);
+  const keyLight = new THREE.DirectionalLight(0xfff6e8, 1.15);
+  keyLight.position.set(3.5, 4.5, 6.5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x4cc9de, 1.15);
-  rimLight.position.set(-5, -2, -3);
+  const rimLight = new THREE.DirectionalLight(0x4cc9de, 0.75);
+  rimLight.position.set(-4.5, -1.5, -4);
   scene.add(rimLight);
 
-  const fillLight = new THREE.PointLight(0xd63b2f, 1.2, 16);
-  fillLight.position.set(-2.5, 2, 3.5);
-  scene.add(fillLight);
+  /* Theme & style state */
+  let isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  let photoStyle: PhotoStyle = 'color';
+  let liveRepos = '14';
+  let liveDownloads = '2,061+';
+  let portraitImg: HTMLImageElement | null = null;
 
-  const toonRamp = makeToonRamp();
+  /* Canvas textures for Front & Back faces (high-DPI 720x960 = 3:4) */
+  const CW = 720;
+  const CH = 960;
 
-  /* Theme-reactive materials */
-  const coreMat = new THREE.MeshToonMaterial({ color: 0xd63b2f, gradientMap: toonRamp });
-  const ringGoldMat = new THREE.MeshToonMaterial({ color: 0xe5a93c, gradientMap: toonRamp });
-  const ringTealMat = new THREE.MeshToonMaterial({ color: 0x1b7f8e, gradientMap: toonRamp });
-  const satMat = new THREE.MeshToonMaterial({ color: 0xfcfbf8, gradientMap: toonRamp });
-  const innerCoreMat = new THREE.MeshBasicMaterial({ color: 0x17181f, wireframe: true, transparent: true, opacity: 0.28 });
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0x17181f, transparent: true, opacity: 0.85 });
-  const subtleEdgeMat = new THREE.LineBasicMaterial({ color: 0x17181f, transparent: true, opacity: 0.35 });
-  const shockMat = new THREE.MeshBasicMaterial({
-    color: 0xd63b2f,
-    transparent: true,
-    opacity: 0,
-    side: THREE.DoubleSide,
-  });
+  const frontCanvas = document.createElement('canvas');
+  frontCanvas.width = CW;
+  frontCanvas.height = CH;
+  const frontCtx = frontCanvas.getContext('2d')!;
+  const frontTex = new THREE.CanvasTexture(frontCanvas);
+  frontTex.colorSpace = THREE.SRGBColorSpace;
+  frontTex.anisotropy = 8;
+
+  const backCanvas = document.createElement('canvas');
+  backCanvas.width = CW;
+  backCanvas.height = CH;
+  const backCtx = backCanvas.getContext('2d')!;
+  const backTex = new THREE.CanvasTexture(backCanvas);
+  backTex.colorSpace = THREE.SRGBColorSpace;
+  backTex.anisotropy = 8;
+
+  const getPalette = () =>
+    isDark
+      ? {
+          cardBg: '#171c2b',
+          headerBg: '#1f2538',
+          ink: '#f3efe6',
+          muted: '#98a0b8',
+          accent: '#ff6259',
+          gold: '#f2be5c',
+          teal: '#4cc9de',
+          green: '#38ca98',
+          rule: 'rgba(243,239,230,0.18)',
+          sideHex: 0xff6259,
+          edgeHex: 0xf3efe6,
+        }
+      : {
+          cardBg: '#fcfbf8',
+          headerBg: '#ece7dc',
+          ink: '#17181f',
+          muted: '#5b5e70',
+          accent: '#d63b2f',
+          gold: '#e5a93c',
+          teal: '#1b7f8e',
+          green: '#1f7a5c',
+          rule: 'rgba(23,24,31,0.16)',
+          sideHex: 0xd63b2f,
+          edgeHex: 0x17181f,
+        };
+
+  const drawFrontTexture = () => {
+    const p = getPalette();
+    frontCtx.clearRect(0, 0, CW, CH);
+
+    /* Card base */
+    frontCtx.fillStyle = p.cardBg;
+    roundRectPath(frontCtx, 0, 0, CW, CH, 38);
+    frontCtx.fill();
+
+    /* Outer ink border */
+    frontCtx.lineWidth = 10;
+    frontCtx.strokeStyle = p.ink;
+    roundRectPath(frontCtx, 5, 5, CW - 10, CH - 10, 34);
+    frontCtx.stroke();
+
+    /* Subtle top header bar */
+    frontCtx.save();
+    roundRectPath(frontCtx, 10, 10, CW - 20, 74, 28);
+    frontCtx.clip();
+    frontCtx.fillStyle = p.headerBg;
+    frontCtx.fillRect(0, 0, CW, 84);
+    frontCtx.restore();
+
+    frontCtx.beginPath();
+    frontCtx.moveTo(10, 84);
+    frontCtx.lineTo(CW - 10, 84);
+    frontCtx.lineWidth = 4;
+    frontCtx.strokeStyle = p.rule;
+    frontCtx.stroke();
+
+    /* Header red badge + live dot */
+    frontCtx.fillStyle = p.accent;
+    roundRectPath(frontCtx, 34, 26, 56, 40, 10);
+    frontCtx.fill();
+    frontCtx.fillStyle = '#ffffff';
+    frontCtx.font = '900 22px "Archivo Variable", system-ui, sans-serif';
+    frontCtx.textAlign = 'center';
+    frontCtx.textBaseline = 'middle';
+    frontCtx.fillText('HR', 62, 47);
+
+    frontCtx.fillStyle = p.ink;
+    frontCtx.font = '700 20px "Spline Sans Mono", monospace';
+    frontCtx.textAlign = 'left';
+    frontCtx.fillText('DEV · 01', 106, 47);
+
+    /* Live indicator right side */
+    frontCtx.beginPath();
+    frontCtx.arc(CW - 108, 46, 8, 0, Math.PI * 2);
+    frontCtx.fillStyle = p.green;
+    frontCtx.fill();
+    frontCtx.fillStyle = p.muted;
+    frontCtx.font = '700 18px "Spline Sans Mono", monospace';
+    frontCtx.textAlign = 'right';
+    frontCtx.fillText('KH', CW - 38, 47);
+
+    /* Photo window (rounded, framed) */
+    const px = 40;
+    const py = 112;
+    const pw = CW - 80;
+    const ph = 590;
+
+    frontCtx.save();
+    roundRectPath(frontCtx, px, py, pw, ph, 22);
+    frontCtx.clip();
+
+    /* Fallback backdrop before image loads */
+    const bgGrad = frontCtx.createLinearGradient(px, py, px + pw, py + ph);
+    bgGrad.addColorStop(0, isDark ? '#252d44' : '#ded8c9');
+    bgGrad.addColorStop(1, isDark ? '#141824' : '#c9c1ae');
+    frontCtx.fillStyle = bgGrad;
+    frontCtx.fillRect(px, py, pw, ph);
+
+    if (portraitImg && portraitImg.complete && portraitImg.naturalWidth > 0) {
+      const iw = portraitImg.naturalWidth;
+      const ih = portraitImg.naturalHeight;
+      const scale = Math.max(pw / iw, ph / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = px + (pw - dw) / 2;
+      /* Slightly favor top so bucket hat & face sit cleanly centered */
+      const dy = py + (ph - dh) * 0.22;
+
+      frontCtx.filter =
+        photoStyle === 'ink'
+          ? 'grayscale(100%) contrast(1.22) brightness(1.04)'
+          : 'contrast(1.04) saturate(1.06)';
+      frontCtx.drawImage(portraitImg, dx, dy, dw, dh);
+      frontCtx.filter = 'none';
+
+      if (photoStyle === 'ink') {
+        /* Subtle risograph vermilion halftone corner wash */
+        const tint = frontCtx.createLinearGradient(px, py, px, py + ph);
+        tint.addColorStop(0, 'rgba(214, 59, 47, 0.08)');
+        tint.addColorStop(0.6, 'rgba(23, 24, 31, 0)');
+        tint.addColorStop(1, 'rgba(23, 24, 31, 0.28)');
+        frontCtx.fillStyle = tint;
+        frontCtx.fillRect(px, py, pw, ph);
+
+        /* Faint Ben-Day dots on bottom edge */
+        frontCtx.fillStyle = 'rgba(23,24,31,0.16)';
+        for (let dyDot = py + ph - 120; dyDot < py + ph; dyDot += 14) {
+          for (let dxDot = px + 6; dxDot < px + pw; dxDot += 14) {
+            const fade = (dyDot - (py + ph - 120)) / 120;
+            frontCtx.beginPath();
+            frontCtx.arc(dxDot, dyDot, 1.2 + fade * 2.2, 0, Math.PI * 2);
+            frontCtx.fill();
+          }
+        }
+      }
+    } else {
+      frontCtx.fillStyle = p.ink;
+      frontCtx.font = '800 54px "Archivo Variable", system-ui, sans-serif';
+      frontCtx.textAlign = 'center';
+      frontCtx.fillText('HR', px + pw / 2, py + ph / 2);
+    }
+
+    /* Corner registration brackets */
+    frontCtx.strokeStyle = p.gold;
+    frontCtx.lineWidth = 5;
+    const bl = 26;
+    const pad = 18;
+    // Top-left
+    frontCtx.beginPath();
+    frontCtx.moveTo(px + pad, py + pad + bl);
+    frontCtx.lineTo(px + pad, py + pad);
+    frontCtx.lineTo(px + pad + bl, py + pad);
+    // Top-right
+    frontCtx.moveTo(px + pw - pad - bl, py + pad);
+    frontCtx.lineTo(px + pw - pad, py + pad);
+    frontCtx.lineTo(px + pw - pad, py + pad + bl);
+    // Bottom-left
+    frontCtx.moveTo(px + pad, py + ph - pad - bl);
+    frontCtx.lineTo(px + pad, py + ph - pad);
+    frontCtx.lineTo(px + pad + bl, py + ph - pad);
+    // Bottom-right
+    frontCtx.moveTo(px + pw - pad - bl, py + ph - pad);
+    frontCtx.lineTo(px + pw - pad, py + ph - pad);
+    frontCtx.lineTo(px + pw - pad, py + ph - pad - bl);
+    frontCtx.stroke();
+
+    frontCtx.restore();
+
+    /* Photo frame ink stroke */
+    frontCtx.lineWidth = 5;
+    frontCtx.strokeStyle = p.ink;
+    roundRectPath(frontCtx, px, py, pw, ph, 22);
+    frontCtx.stroke();
+
+    /* Name & role footer */
+    frontCtx.fillStyle = p.ink;
+    frontCtx.textAlign = 'left';
+    frontCtx.font = '900 48px "Archivo Variable", system-ui, sans-serif';
+    frontCtx.fillText('HOENG REAKSA', 42, 766);
+
+    frontCtx.fillStyle = p.muted;
+    frontCtx.font = '700 24px "Nunito", system-ui, sans-serif';
+    frontCtx.fillText('Full-Stack Developer · Phnom Penh', 42, 812);
+
+    /* Bottom editorial accent strip */
+    frontCtx.strokeStyle = p.rule;
+    frontCtx.lineWidth = 3;
+    frontCtx.beginPath();
+    frontCtx.moveTo(42, 848);
+    frontCtx.lineTo(CW - 42, 848);
+    frontCtx.stroke();
+
+    frontCtx.fillStyle = p.accent;
+    roundRectPath(frontCtx, 42, 868, 224, 48, 12);
+    frontCtx.fill();
+    frontCtx.fillStyle = '#ffffff';
+    frontCtx.font = '700 20px "Spline Sans Mono", monospace';
+    frontCtx.textAlign = 'center';
+    frontCtx.fillText('UI → API → DB', 154, 893);
+
+    frontCtx.fillStyle = p.muted;
+    frontCtx.font = '700 18px "Spline Sans Mono", monospace';
+    frontCtx.textAlign = 'right';
+    frontCtx.fillText('CLICK TO FLIP ↻', CW - 42, 893);
+
+    frontTex.needsUpdate = true;
+  };
+
+  const drawBackTexture = () => {
+    const p = getPalette();
+    backCtx.clearRect(0, 0, CW, CH);
+
+    backCtx.fillStyle = isDark ? '#121623' : '#f1ece0';
+    roundRectPath(backCtx, 0, 0, CW, CH, 38);
+    backCtx.fill();
+
+    /* Subtle dot grid inside card back */
+    backCtx.fillStyle = isDark ? 'rgba(243,239,230,0.06)' : 'rgba(23,24,31,0.06)';
+    for (let y = 32; y < CH - 24; y += 26) {
+      for (let x = 32; x < CW - 24; x += 26) {
+        backCtx.beginPath();
+        backCtx.arc(x, y, 1.8, 0, Math.PI * 2);
+        backCtx.fill();
+      }
+    }
+
+    backCtx.lineWidth = 10;
+    backCtx.strokeStyle = p.accent;
+    roundRectPath(backCtx, 5, 5, CW - 10, CH - 10, 34);
+    backCtx.stroke();
+
+    /* Top spec header */
+    backCtx.fillStyle = p.accent;
+    roundRectPath(backCtx, 40, 42, 232, 42, 10);
+    backCtx.fill();
+    backCtx.fillStyle = '#ffffff';
+    backCtx.font = '700 19px "Spline Sans Mono", monospace';
+    backCtx.textAlign = 'center';
+    backCtx.textBaseline = 'middle';
+    backCtx.fillText('SPEC SHEET // 01', 156, 63);
+
+    backCtx.fillStyle = p.muted;
+    backCtx.font = '700 19px "Spline Sans Mono", monospace';
+    backCtx.textAlign = 'right';
+    backCtx.fillText('@Poseidon9991', CW - 42, 63);
+
+    /* Identity block */
+    backCtx.fillStyle = p.ink;
+    backCtx.textAlign = 'left';
+    backCtx.font = '900 44px "Archivo Variable", system-ui, sans-serif';
+    backCtx.fillText('HOENG REAKSA', 42, 146);
+    backCtx.fillStyle = p.muted;
+    backCtx.font = '700 22px "Nunito", system-ui, sans-serif';
+    backCtx.fillText('DaunPenh Data Center · Phnom Penh, KH', 42, 186);
+
+    /* Code snippet card */
+    backCtx.fillStyle = '#12151e';
+    roundRectPath(backCtx, 42, 224, CW - 84, 178, 18);
+    backCtx.fill();
+
+    backCtx.fillStyle = '#ff5f56';
+    backCtx.beginPath();
+    backCtx.arc(70, 254, 7, 0, Math.PI * 2);
+    backCtx.fill();
+    backCtx.fillStyle = '#ffbd2e';
+    backCtx.beginPath();
+    backCtx.arc(94, 254, 7, 0, Math.PI * 2);
+    backCtx.fill();
+    backCtx.fillStyle = '#27c93f';
+    backCtx.beginPath();
+    backCtx.arc(118, 254, 7, 0, Math.PI * 2);
+    backCtx.fill();
+
+    backCtx.font = '600 20px "Spline Sans Mono", monospace';
+    backCtx.fillStyle = '#8c95ae';
+    backCtx.textAlign = 'right';
+    backCtx.fillText('reaksa.profile.ts', CW - 68, 256);
+
+    backCtx.textAlign = 'left';
+    backCtx.fillStyle = '#ff6259';
+    backCtx.fillText('const ', 68, 304);
+    backCtx.fillStyle = '#f3efe6';
+    backCtx.fillText('dev = {', 142, 304);
+    backCtx.fillStyle = '#4cc9de';
+    backCtx.fillText('  core:', 68, 338);
+    backCtx.fillStyle = '#f2be5c';
+    backCtx.fillText(' "Next.js · Laravel · Go",', 152, 338);
+    backCtx.fillStyle = '#4cc9de';
+    backCtx.fillText('  sync:', 68, 372);
+    backCtx.fillStyle = '#38ca98';
+    backCtx.fillText(' "Offline-first PWA" };', 152, 372);
+
+    /* Three stat tiles */
+    const tiles = [
+      { label: 'EXPERIENCE', val: '2+ yrs' },
+      { label: 'GITHUB', val: `${liveRepos} repos` },
+      { label: 'MODS', val: liveDownloads },
+    ];
+    const tw = (CW - 84 - 28) / 3;
+    tiles.forEach((t, idx) => {
+      const tx = 42 + idx * (tw + 14);
+      backCtx.fillStyle = p.cardBg;
+      roundRectPath(backCtx, tx, 434, tw, 118, 16);
+      backCtx.fill();
+      backCtx.lineWidth = 3;
+      backCtx.strokeStyle = p.rule;
+      backCtx.stroke();
+
+      backCtx.fillStyle = idx === 2 ? p.accent : p.ink;
+      backCtx.textAlign = 'center';
+      backCtx.font = '900 32px "Archivo Variable", system-ui, sans-serif';
+      backCtx.fillText(t.val, tx + tw / 2, 486);
+
+      backCtx.fillStyle = p.muted;
+      backCtx.font = '700 14px "Spline Sans Mono", monospace';
+      backCtx.fillText(t.label, tx + tw / 2, 524);
+    });
+
+    /* Capability bars */
+    const bars: Array<[string, number, string]> = [
+      ['OFFLINE PWA', 0.96, p.accent],
+      ['LARAVEL / GO API', 0.92, p.teal],
+      ['REACT / VUE UI', 0.94, p.gold],
+      ['JAVA FORGE MODS', 0.88, p.green],
+    ];
+    bars.forEach(([name, pct, col], i) => {
+      const by = 602 + i * 58;
+      backCtx.fillStyle = p.ink;
+      backCtx.textAlign = 'left';
+      backCtx.font = '700 18px "Spline Sans Mono", monospace';
+      backCtx.fillText(name, 42, by);
+
+      backCtx.fillStyle = p.muted;
+      backCtx.textAlign = 'right';
+      backCtx.fillText(`${Math.round(pct * 100)}%`, CW - 42, by);
+
+      backCtx.fillStyle = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(23,24,31,0.1)';
+      roundRectPath(backCtx, 42, by + 16, CW - 84, 14, 7);
+      backCtx.fill();
+
+      backCtx.fillStyle = col;
+      roundRectPath(backCtx, 42, by + 16, (CW - 84) * pct, 14, 7);
+      backCtx.fill();
+    });
+
+    /* Footer */
+    backCtx.fillStyle = p.rule;
+    backCtx.fillRect(42, 854, CW - 84, 2);
+
+    backCtx.fillStyle = p.ink;
+    backCtx.textAlign = 'left';
+    backCtx.font = '700 19px "Spline Sans Mono", monospace';
+    backCtx.fillText('PASSIVE: ZERO-DUPLICATE SYNC', 42, 894);
+
+    backCtx.fillStyle = p.accent;
+    backCtx.textAlign = 'right';
+    backCtx.fillText('FLIP ↻', CW - 42, 894);
+
+    backTex.needsUpdate = true;
+  };
+
+  /* Build the 3D Card Slab */
+  const cardW = 2.86;
+  const cardH = 3.82;
+  const cardR = 0.2;
+  const slabDepth = 0.14;
 
   const root = new THREE.Group();
   scene.add(root);
 
-  /* Mode 1: Monolith — faceted icosahedron core + crisp wireframe cage */
-  const monolithGroup = new THREE.Group();
-  const monoGeo = new THREE.IcosahedronGeometry(1.08, 0);
-  const monoMesh = new THREE.Mesh(monoGeo, coreMat);
-  monoMesh.add(makeEdges(monoGeo, edgeMat, 10));
-  monolithGroup.add(monoMesh);
+  const slabGeo = new THREE.ExtrudeGeometry(makeRoundedSlabShape(cardW, cardH, cardR), {
+    depth: slabDepth,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.025,
+    bevelSegments: 3,
+    curveSegments: 16,
+  });
+  slabGeo.center();
 
-  const cageGeo = new THREE.DodecahedronGeometry(1.36, 0);
-  const cageLines = new THREE.LineSegments(new THREE.EdgesGeometry(cageGeo, 10), subtleEdgeMat);
-  monolithGroup.add(cageLines);
-  root.add(monolithGroup);
+  const sideMat = new THREE.MeshStandardMaterial({
+    color: getPalette().sideHex,
+    roughness: 0.42,
+    metalness: 0.12,
+  });
+  const slabMesh = new THREE.Mesh(slabGeo, sideMat);
+  root.add(slabMesh);
 
-  /* Mode 2: Lattice — sculpted torus knot */
-  const latticeGroup = new THREE.Group();
-  const knotGeo = new THREE.TorusKnotGeometry(0.86, 0.24, 96, 14, 2, 3);
-  const knotMesh = new THREE.Mesh(knotGeo, ringTealMat);
-  knotMesh.add(makeEdges(knotGeo, edgeMat, 28));
-  latticeGroup.add(knotMesh);
-  const knotCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), ringGoldMat);
-  knotCore.add(makeEdges(knotCore.geometry, edgeMat, 12));
-  latticeGroup.add(knotCore);
-  latticeGroup.visible = false;
-  latticeGroup.scale.setScalar(0.01);
-  root.add(latticeGroup);
+  /* Crisp ink rim edge */
+  const slabEdgeMat = new THREE.LineBasicMaterial({
+    color: getPalette().edgeHex,
+    transparent: true,
+    opacity: 0.55,
+  });
+  slabMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(slabGeo, 28), slabEdgeMat));
 
-  /* Mode 3: Signal — stacked floating diamond prism & beacon rings */
-  const signalGroup = new THREE.Group();
-  const octGeo = new THREE.OctahedronGeometry(1.08, 0);
-  const octMesh = new THREE.Mesh(octGeo, ringGoldMat);
-  octMesh.scale.set(0.88, 1.24, 0.88);
-  octMesh.add(makeEdges(octGeo, edgeMat, 12));
-  signalGroup.add(octMesh);
-  const innerWire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.42, 1), innerCoreMat);
-  signalGroup.add(innerWire);
-  signalGroup.visible = false;
-  signalGroup.scale.setScalar(0.01);
-  root.add(signalGroup);
+  /* Front & back face planes seated cleanly onto the slab */
+  const faceGeo = new THREE.PlaneGeometry(cardW, cardH);
+  const frontMat = new THREE.MeshStandardMaterial({
+    map: frontTex,
+    roughness: 0.36,
+    metalness: 0.05,
+  });
+  const frontFace = new THREE.Mesh(faceGeo, frontMat);
+  frontFace.position.z = slabDepth / 2 + 0.028;
+  root.add(frontFace);
 
-  /* Gyroscopic Orbit Rings (expand with scroll!) */
-  const ringA = new THREE.Group();
-  const torusAGeo = new THREE.TorusGeometry(1.88, 0.045, 10, 64);
-  const torusAMesh = new THREE.Mesh(torusAGeo, ringGoldMat);
-  torusAMesh.add(makeEdges(torusAGeo, edgeMat, 35));
-  ringA.add(torusAMesh);
-  ringA.rotation.set(Math.PI * 0.36, 0.2, 0);
-  root.add(ringA);
+  const backMat = new THREE.MeshStandardMaterial({
+    map: backTex,
+    roughness: 0.38,
+    metalness: 0.05,
+  });
+  const backFace = new THREE.Mesh(faceGeo, backMat);
+  backFace.position.z = -(slabDepth / 2 + 0.028);
+  backFace.rotation.y = Math.PI;
+  root.add(backFace);
 
-  const ringB = new THREE.Group();
-  const torusBGeo = new THREE.TorusGeometry(2.26, 0.035, 10, 64);
-  const torusBMesh = new THREE.Mesh(torusBGeo, ringTealMat);
-  torusBMesh.add(makeEdges(torusBGeo, edgeMat, 35));
-  ringB.add(torusBMesh);
-  ringB.rotation.set(-Math.PI * 0.28, 0.65, 0.25);
-  root.add(ringB);
+  /* Subtle diagonal foil sheen overlay */
+  const sheenCanvas = document.createElement('canvas');
+  sheenCanvas.width = 256;
+  sheenCanvas.height = 256;
+  const sctx = sheenCanvas.getContext('2d')!;
+  const sg = sctx.createLinearGradient(0, 0, 256, 256);
+  sg.addColorStop(0.0, 'rgba(255,255,255,0)');
+  sg.addColorStop(0.42, 'rgba(255,255,255,0)');
+  sg.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+  sg.addColorStop(0.58, 'rgba(255,255,255,0)');
+  sg.addColorStop(1.0, 'rgba(255,255,255,0)');
+  sctx.fillStyle = sg;
+  sctx.fillRect(0, 0, 256, 256);
+  const sheenTex = new THREE.CanvasTexture(sheenCanvas);
+  const sheenMat = new THREE.MeshBasicMaterial({
+    map: sheenTex,
+    transparent: true,
+    opacity: 0.45,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const sheenPlane = new THREE.Mesh(new THREE.PlaneGeometry(cardW * 0.96, cardH * 0.96), sheenMat);
+  sheenPlane.position.z = slabDepth / 2 + 0.032;
+  root.add(sheenPlane);
 
-  /* Orbiting Dev Satellite Cubes (UI / API / DB / Mods) */
-  const satellites: THREE.Mesh[] = [];
-  const satGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
-  const satMats = [coreMat, ringGoldMat, ringTealMat, satMat];
-  for (let i = 0; i < 4; i++) {
-    const s = new THREE.Mesh(satGeo, satMats[i]);
-    s.add(makeEdges(satGeo, edgeMat, 18));
-    s.userData = { angle: (i * Math.PI) / 2, radius: i % 2 === 0 ? 1.88 : 2.26, ring: i % 2 === 0 ? ringA : ringB };
-    (i % 2 === 0 ? ringA : ringB).add(s);
-    satellites.push(s);
-  }
+  /* Floating Parallax Dev Chips around the slab outer corners */
+  const chipSpecs: Array<{ label: string; pos: [number, number, number]; bg: string; fg: string }> = [
+    { label: '</>', pos: [-1.58, 1.32, 0.36], bg: '#fcfbf8', fg: '#d63b2f' },
+    { label: 'API', pos: [1.62, 0.85, -0.22], bg: '#e5a93c', fg: '#17181f' },
+    { label: 'DB', pos: [1.54, -1.22, 0.42], bg: '#1b7f8e', fg: '#ffffff' },
+  ];
+  const chips: THREE.Group[] = [];
+  const chipGeo = new THREE.BoxGeometry(0.76, 0.38, 0.08);
+  chipSpecs.forEach((spec, idx) => {
+    const g = new THREE.Group();
+    const tex = makeChipTexture(spec.label, spec.bg, spec.fg, '#17181f');
+    const faceM = new THREE.MeshBasicMaterial({ map: tex });
+    const trimM = new THREE.MeshStandardMaterial({ color: 0x17181f, roughness: 0.5 });
+    const mesh = new THREE.Mesh(chipGeo, [trimM, trimM, trimM, trimM, faceM, faceM]);
+    g.add(mesh);
+    g.position.set(...spec.pos);
+    g.rotation.set(0, idx === 1 ? -0.22 : 0.16, idx === 0 ? -0.14 : 0.1);
+    g.userData = { basePos: new THREE.Vector3(...spec.pos), phase: idx * 2.1 };
+    root.add(g);
+    chips.push(g);
+  });
 
-  /* Ambient Data Dust inside the chamber */
-  const dustCount = 42;
-  const dustPositions = new Float32Array(dustCount * 3);
+  /* Subtle ambient particles behind/around card */
+  const dustCount = 28;
+  const dustPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i++) {
-    const r = 2.0 + Math.random() * 1.4;
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    dustPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    dustPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-    dustPositions[i * 3 + 2] = r * Math.cos(phi);
+    dustPos[i * 3] = (Math.random() - 0.5) * 5.2;
+    dustPos[i * 3 + 1] = (Math.random() - 0.5) * 4.8;
+    dustPos[i * 3 + 2] = -1.2 + Math.random() * 2.0;
   }
   const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-  const dustMat = new THREE.PointsMaterial({ color: 0x17181f, size: 0.055, transparent: true, opacity: 0.35 });
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({ color: 0x17181f, size: 0.05, transparent: true, opacity: 0.25 });
   const dust = new THREE.Points(dustGeo, dustMat);
-  root.add(dust);
+  scene.add(dust);
 
-  /* Click Shockwave Ring */
-  const shockGeo = new THREE.RingGeometry(0.95, 1.15, 48);
-  const shockMesh = new THREE.Mesh(shockGeo, shockMat);
-  shockMesh.rotation.x = Math.PI * 0.1;
+  /* Click/Flip Shockwave Ring */
+  const shockMat = new THREE.MeshBasicMaterial({
+    color: getPalette().sideHex,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+  });
+  const shockMesh = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.72, 48), shockMat);
   scene.add(shockMesh);
 
-  /* Subtle Floor Shadow Disc */
-  const shadowGeo = new THREE.CircleGeometry(1.55, 36);
-  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x17181f, transparent: true, opacity: 0.08 });
-  const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+  /* Floor contact shadow disc */
+  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x17181f, transparent: true, opacity: 0.1 });
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.45, 36), shadowMat);
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -2.25;
+  shadow.scale.set(1.15, 0.35, 1);
+  shadow.position.y = -2.35;
   scene.add(shadow);
 
-  /* Click Spark Burst Pool */
+  /* Spark burst pool */
   const sparks: Spark[] = [];
-  const sparkGeo = new THREE.OctahedronGeometry(0.085, 0);
-
+  const sparkGeo = new THREE.OctahedronGeometry(0.08, 0);
   const spawnBurst = () => {
-    const count = 20;
-    const colors = [coreMat, ringGoldMat, ringTealMat];
-    for (let i = 0; i < count; i++) {
-      const mat = colors[i % colors.length];
-      const m = new THREE.Mesh(sparkGeo, mat);
-      const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
-      m.position.copy(dir).multiplyScalar(0.5);
-      m.rotation.set(Math.random() * 6, Math.random() * 6, 0);
+    const p = getPalette();
+    const mats = [
+      new THREE.MeshBasicMaterial({ color: p.accent }),
+      new THREE.MeshBasicMaterial({ color: p.gold }),
+      new THREE.MeshBasicMaterial({ color: p.teal }),
+    ];
+    for (let i = 0; i < 16; i++) {
+      const m = new THREE.Mesh(sparkGeo, mats[i % mats.length]);
+      const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, (Math.random() - 0.5) * 0.6).normalize();
+      m.position.copy(dir).multiplyScalar(0.8);
       scene.add(m);
       sparks.push({
         mesh: m,
-        vel: dir.multiplyScalar(2.4 + Math.random() * 2.8),
+        vel: dir.multiplyScalar(2.6 + Math.random() * 2.4),
         life: 0,
-        maxLife: 0.65 + Math.random() * 0.35,
+        maxLife: 0.55 + Math.random() * 0.3,
       });
     }
   };
 
-  /* Theme Sync */
-  const setTheme = (isDark: boolean) => {
-    if (isDark) {
-      coreMat.color.setHex(0xff6259);
-      ringGoldMat.color.setHex(0xf2be5c);
-      ringTealMat.color.setHex(0x4cc9de);
-      satMat.color.setHex(0x1f2638);
-      edgeMat.color.setHex(0xf3efe6);
-      edgeMat.opacity = 0.72;
-      subtleEdgeMat.color.setHex(0xf3efe6);
-      subtleEdgeMat.opacity = 0.28;
-      innerCoreMat.color.setHex(0x4cc9de);
-      dustMat.color.setHex(0xf3efe6);
-      dustMat.opacity = 0.42;
-      shadowMat.color.setHex(0x4cc9de);
-      shadowMat.opacity = 0.1;
-      fillLight.color.setHex(0xff6259);
-      ambient.intensity = 1.05;
-    } else {
-      coreMat.color.setHex(0xd63b2f);
-      ringGoldMat.color.setHex(0xe5a93c);
-      ringTealMat.color.setHex(0x1b7f8e);
-      satMat.color.setHex(0xfcfbf8);
-      edgeMat.color.setHex(0x17181f);
-      edgeMat.opacity = 0.86;
-      subtleEdgeMat.color.setHex(0x17181f);
-      subtleEdgeMat.opacity = 0.35;
-      innerCoreMat.color.setHex(0x17181f);
-      dustMat.color.setHex(0x17181f);
-      dustMat.opacity = 0.34;
-      shadowMat.color.setHex(0x17181f);
-      shadowMat.opacity = 0.08;
-      fillLight.color.setHex(0xd63b2f);
-      ambient.intensity = 0.95;
-    }
+  /* Initial draw + load /photo.jpg */
+  drawFrontTexture();
+  drawBackTexture();
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = '/photo.jpg';
+  img.onload = () => {
+    portraitImg = img;
+    drawFrontTexture();
   };
 
-  setTheme(document.documentElement.getAttribute('data-theme') === 'dark');
-
-  /* Interaction State */
-  let mode: SculptureMode = 'monolith';
-  const modeGroups: Record<SculptureMode, THREE.Group> = {
-    monolith: monolithGroup,
-    lattice: latticeGroup,
-    signal: signalGroup,
-  };
-
-  let targetRotX = 0.22;
-  let targetRotY = -0.35;
+  /* Interaction state */
+  let showingBack = false;
+  let flipAngle = 0;
+  let targetRotX = 0.04;
+  let targetRotY = -0.14;
   let rotX = targetRotX;
   let rotY = targetRotY;
   let velX = 0;
@@ -266,30 +680,47 @@ export function initHeroSculpture(
   let lastY = 0;
   let hoverX = 0;
   let hoverY = 0;
-  let pulsePower = 0;
   let shockProgress = 1;
   let scrollFactor = 0;
 
   const triggerPulse = () => {
-    pulsePower = 1;
     shockProgress = 0;
-    shockMat.color.copy(coreMat.color);
-    velY += 0.14;
+    shockMat.color.setHex(getPalette().sideHex);
     if (!reduced) spawnBurst();
     opts?.onPulse?.();
   };
 
-  const setMode = (next: SculptureMode) => {
-    if (next === mode) {
-      triggerPulse();
-      return;
-    }
-    mode = next;
-    Object.entries(modeGroups).forEach(([key, g]) => {
-      if (key === mode) g.visible = true;
-    });
-    pulsePower = Math.max(pulsePower, 0.7);
-    velY += 0.09;
+  const flipCard = () => {
+    showingBack = !showingBack;
+    flipAngle = showingBack ? Math.PI : 0;
+    triggerPulse();
+    opts?.onFlip?.(showingBack);
+  };
+
+  const setPhotoStyle = (style: PhotoStyle) => {
+    photoStyle = style;
+    drawFrontTexture();
+    triggerPulse();
+  };
+
+  const setTheme = (nextDark: boolean) => {
+    isDark = nextDark;
+    const p = getPalette();
+    sideMat.color.setHex(p.sideHex);
+    slabEdgeMat.color.setHex(p.edgeHex);
+    dustMat.color.setHex(nextDark ? 0xf3efe6 : 0x17181f);
+    dustMat.opacity = nextDark ? 0.34 : 0.24;
+    shadowMat.color.setHex(nextDark ? 0x4cc9de : 0x17181f);
+    shadowMat.opacity = nextDark ? 0.14 : 0.1;
+    ambient.intensity = nextDark ? 1.45 : 1.35;
+    drawFrontTexture();
+    drawBackTexture();
+  };
+
+  const updateStats = (stats: { repos?: number | string; downloads?: string }) => {
+    if (stats.repos != null) liveRepos = String(stats.repos);
+    if (stats.downloads) liveDownloads = stats.downloads;
+    drawBackTexture();
   };
 
   const onPointerDown = (e: PointerEvent) => {
@@ -312,19 +743,17 @@ export function initHeroSculpture(
     lastX = e.clientX;
     lastY = e.clientY;
     dragDist += Math.hypot(dx, dy);
-    targetRotY += dx * 0.0085;
-    targetRotX = Math.max(-1.0, Math.min(1.0, targetRotX + dy * 0.0075));
+    targetRotY += dx * 0.009;
+    targetRotX = Math.max(-0.65, Math.min(0.65, targetRotX + dy * 0.0065));
     velY = dx * 0.0022;
-    velX = dy * 0.0016;
+    velX = dy * 0.0014;
   };
 
   const onPointerUp = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
     viewport.releasePointerCapture?.(e.pointerId);
-    if (dragDist < 7) {
-      triggerPulse();
-    }
+    if (dragDist < 7) flipCard();
   };
 
   const onPointerLeave = () => {
@@ -338,15 +767,13 @@ export function initHeroSculpture(
   viewport.addEventListener('pointercancel', onPointerUp);
   viewport.addEventListener('pointerleave', onPointerLeave);
 
-  /* Scroll-reactive coupling */
-  const updateScroll = () => {
+  const onScroll = () => {
     const vh = window.innerHeight || 1;
-    scrollFactor = Math.min(1, Math.max(0, window.scrollY / (vh * 1.15)));
+    scrollFactor = Math.min(1, Math.max(0, window.scrollY / (vh * 1.1)));
   };
-  window.addEventListener('scroll', updateScroll, { passive: true });
-  updateScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
-  /* Sizing */
   const resize = () => {
     const w = Math.max(200, viewport.clientWidth);
     const h = Math.max(200, viewport.clientHeight);
@@ -358,93 +785,69 @@ export function initHeroSculpture(
   ro.observe(viewport);
   resize();
 
-  /* Animation loop */
   let rafId = 0;
-  let lastTime = performance.now();
+  let lastT = performance.now();
   let visible = true;
-
-  const io = new IntersectionObserver(
-    entries => {
-      visible = entries.some(entry => entry.isIntersecting);
-    },
-    { threshold: 0.02 }
-  );
+  const io = new IntersectionObserver(entries => (visible = entries.some(e => e.isIntersecting)), { threshold: 0.02 });
   io.observe(viewport);
 
-  const renderFrame = (now: number) => {
-    rafId = requestAnimationFrame(renderFrame);
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
+  const render = (now: number) => {
+    rafId = requestAnimationFrame(render);
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
     if (!visible) return;
 
     const t = now * 0.001;
 
-    /* Smooth spin & inertia */
     if (!dragging) {
-      targetRotY += (reduced ? 0 : 0.22 * dt) + velY;
+      targetRotY += velY;
       targetRotX += velX;
-      targetRotX = Math.max(-0.95, Math.min(0.95, targetRotX));
-      velX *= 0.92;
-      velY *= 0.93;
+      targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX));
+      velX *= 0.9;
+      velY *= 0.92;
+      /* Gently settle back toward angled showcase pose when idle */
+      targetRotY += (-0.14 - targetRotY) * 0.02;
+      targetRotX += (0.04 - targetRotX) * 0.02;
     }
 
-    rotX += (targetRotX + hoverY * 0.22 + scrollFactor * 0.55 - rotX) * 0.1;
-    rotY += (targetRotY + hoverX * 0.34 + scrollFactor * 1.8 - rotY) * 0.1;
+    const goalY = flipAngle + targetRotY + hoverX * 0.28 + scrollFactor * 0.55;
+    const goalX = targetRotX + hoverY * 0.18 + scrollFactor * 0.18;
 
+    rotX += (goalX - rotX) * 0.1;
+    rotY += (goalY - rotY) * 0.1;
     root.rotation.x = rotX;
     root.rotation.y = rotY;
 
-    /* Floating bob + pulse scale */
-    pulsePower = Math.max(0, pulsePower - dt * 2.2);
-    const bob = reduced ? 0 : Math.sin(t * 1.55) * 0.11;
-    root.position.y = bob + scrollFactor * 0.18;
-    const pulseScale = 1 + Math.sin(pulsePower * Math.PI) * 0.14;
-    root.scale.setScalar(pulseScale);
+    /* Gentle levitation */
+    const bob = reduced ? 0 : Math.sin(t * 1.45) * 0.09;
+    root.position.y = bob + scrollFactor * 0.16;
 
-    /* Scroll explodes gyroscopic rings outward */
-    const ringExpand = 1 + scrollFactor * 0.24 + pulsePower * 0.08;
-    ringA.scale.setScalar(ringExpand);
-    ringB.scale.setScalar(1 + scrollFactor * 0.32 + pulsePower * 0.11);
-    ringA.rotation.z += dt * (reduced ? 0 : 0.32 + pulsePower * 1.4);
-    ringB.rotation.z -= dt * (reduced ? 0 : 0.24 + pulsePower * 1.1);
-    ringA.rotation.x = Math.PI * 0.36 + scrollFactor * 0.45;
-    ringB.rotation.y = 0.65 - scrollFactor * 0.55;
-
-    /* Satellites track their ring perimeter */
-    satellites.forEach((s, idx) => {
-      const a = (s.userData.angle as number) + t * (idx % 2 === 0 ? 0.9 : -0.75);
-      const r = s.userData.radius as number;
-      s.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
-      s.rotation.x += dt * 1.2;
-      s.rotation.y += dt * 0.9;
+    /* Floating corner chips spread subtly on scroll */
+    chips.forEach(c => {
+      const base = c.userData.basePos as THREE.Vector3;
+      const phase = c.userData.phase as number;
+      const spread = 1 + scrollFactor * 0.22;
+      c.position.x = base.x * spread;
+      c.position.y = base.y * (1 + scrollFactor * 0.12) + (reduced ? 0 : Math.sin(t * 1.6 + phase) * 0.08);
+      c.position.z = base.z + scrollFactor * 0.35;
     });
 
-    /* Morph transition between geometries */
-    (Object.keys(modeGroups) as SculptureMode[]).forEach(key => {
-      const g = modeGroups[key];
-      const goal = key === mode ? 1 : 0;
-      const cur = g.scale.x;
-      const next = cur + (goal - cur) * 0.14;
-      g.scale.setScalar(next);
-      if (key !== mode && next < 0.03) g.visible = false;
-    });
+    /* Subtle sheen responds to viewing angle */
+    sheenMat.opacity = Math.max(0.08, Math.min(0.55, 0.22 + Math.abs(Math.sin(rotY)) * 0.42));
 
-    cageLines.rotation.y -= dt * (reduced ? 0 : 0.26);
-    knotCore.rotation.x += dt * (reduced ? 0 : 0.8);
-    innerWire.rotation.y += dt * (reduced ? 0 : 0.32);
-    dust.rotation.y += dt * (reduced ? 0 : 0.08);
+    dust.rotation.y += dt * (reduced ? 0 : 0.06);
 
-    /* Shockwave ring animation */
+    /* Shockwave ring */
     if (shockProgress < 1) {
-      shockProgress = Math.min(1, shockProgress + dt * 1.9);
+      shockProgress = Math.min(1, shockProgress + dt * 2.1);
       const ease = 1 - Math.pow(1 - shockProgress, 3);
-      shockMesh.scale.setScalar(0.9 + ease * 2.5);
-      shockMat.opacity = (1 - shockProgress) * 0.75;
+      shockMesh.scale.setScalar(0.85 + ease * 1.65);
+      shockMat.opacity = (1 - shockProgress) * 0.72;
     } else {
       shockMat.opacity = 0;
     }
 
-    /* Sparks decay */
+    /* Sparks */
     for (let i = sparks.length - 1; i >= 0; i--) {
       const sp = sparks[i];
       sp.life += dt;
@@ -455,34 +858,31 @@ export function initHeroSculpture(
         continue;
       }
       sp.mesh.position.addScaledVector(sp.vel, dt);
-      sp.vel.multiplyScalar(0.94);
-      sp.mesh.rotation.x += dt * 6;
-      sp.mesh.rotation.y += dt * 5;
+      sp.vel.multiplyScalar(0.92);
+      sp.mesh.rotation.x += dt * 7;
       sp.mesh.scale.setScalar(1 - p);
     }
 
-    shadow.scale.setScalar(1 - bob * 0.65);
-    camera.position.z = 7.15 - scrollFactor * 0.55;
-
+    shadow.scale.set(1.15 - bob * 0.45, 0.35, 1);
+    camera.position.z = 7.95 - scrollFactor * 0.45;
     renderer.render(scene, camera);
   };
 
-  rafId = requestAnimationFrame(renderFrame);
+  rafId = requestAnimationFrame(render);
 
   const destroy = () => {
     cancelAnimationFrame(rafId);
     ro.disconnect();
     io.disconnect();
-    window.removeEventListener('scroll', updateScroll);
+    window.removeEventListener('scroll', onScroll);
     viewport.removeEventListener('pointerdown', onPointerDown);
     viewport.removeEventListener('pointermove', onPointerMove);
     viewport.removeEventListener('pointerup', onPointerUp);
     viewport.removeEventListener('pointercancel', onPointerUp);
     viewport.removeEventListener('pointerleave', onPointerLeave);
     sparks.forEach(s => scene.remove(s.mesh));
-    sparks.length = 0;
     renderer.dispose();
   };
 
-  return { setMode, setTheme, triggerPulse, destroy };
+  return { setPhotoStyle, flipCard, setTheme, triggerPulse, updateStats, destroy };
 }

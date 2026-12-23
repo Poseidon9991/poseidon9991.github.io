@@ -135,27 +135,26 @@ import '../styles/global.css';
         </div>
       </div>
 
-      <!-- Dedicated Framed Interactive 3D Three.js Stage -->
-      <div class="sculpture-stage reveal is-in" aria-label="Interactive 3D kinetic sculpture">
+      <!-- Dedicated Framed Interactive 3D Portrait Card Slab -->
+      <div class="sculpture-stage reveal is-in" aria-label="Interactive 3D portrait card slab">
         <div class="stage-bar">
-          <span class="stage-label"><i aria-hidden="true"></i> 3D Artifact</span>
-          <div class="stage-modes" role="tablist" aria-label="3D sculpture geometry">
-            <button type="button" role="tab" aria-selected="true" class="stage-mode-btn active" data-mode="monolith">Monolith</button>
-            <button type="button" role="tab" aria-selected="false" class="stage-mode-btn" data-mode="lattice">Lattice</button>
-            <button type="button" role="tab" aria-selected="false" class="stage-mode-btn" data-mode="signal">Signal</button>
+          <span class="stage-label"><i aria-hidden="true"></i> Portrait Card</span>
+          <div class="stage-modes" role="tablist" aria-label="Portrait print style">
+            <button type="button" role="tab" aria-selected="true" class="stage-mode-btn active" data-style="color">Color</button>
+            <button type="button" role="tab" aria-selected="false" class="stage-mode-btn" data-style="ink">Ink</button>
           </div>
         </div>
 
         <div class="sculpture-viewport" id="sculptureViewport">
-          <canvas id="heroSculpture" class="sculpture-canvas" aria-label="Interactive 3D developer sculpture — drag to orbit, click to emit shockwave"></canvas>
-          <span class="stage-pulse-badge" id="pulseBadge">Drag · Click</span>
+          <canvas id="heroSculpture" class="sculpture-canvas" aria-label="Interactive 3D Hoeng Reaksa portrait card — drag to orbit, click to flip to spec sheet"></canvas>
+          <span class="stage-pulse-badge" id="pulseBadge">Drag · Click to flip</span>
         </div>
 
         <div class="stage-foot">
           <span>Scroll reactive · <b>Three.js</b></span>
-          <button type="button" class="stage-pulse-btn" id="pulseBtn">
-            Pulse Wave
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          <button type="button" class="stage-pulse-btn" id="flipCardBtn">
+            Flip Card
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
         </div>
       </div>
@@ -891,7 +890,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    import { initHeroSculpture, type SculptureMode } from '../scripts/heroSculpture';
+    import { initHeroSculpture, type PhotoStyle } from '../scripts/heroSculpture';
     import { initEffects, runThemeTransition } from '../scripts/effects';
 
     const esc = (s: unknown) =>
@@ -914,7 +913,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
     /* 1. Effects & Scroll Choreography */
     const effects = initEffects();
 
-    /* 2. Interactive Three.js Sculpture */
+    /* 2. Interactive Three.js 3D Portrait Card Slab */
     const canvas = document.getElementById('heroSculpture') as HTMLCanvasElement | null;
     const viewport = document.getElementById('sculptureViewport');
     const pulseBadge = document.getElementById('pulseBadge');
@@ -923,32 +922,32 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
     const sculpture =
       canvas && viewport
         ? initHeroSculpture(canvas, viewport, {
-            onPulse: () => {
+            onFlip: showingBack => {
               if (!pulseBadge) return;
-              pulseBadge.textContent = 'Wave emitted!';
+              pulseBadge.textContent = showingBack ? 'Back · Spec Sheet' : 'Front · Portrait';
               pulseBadge.classList.add('is-pulsing');
               window.clearTimeout(pulseBadgeTimer);
               pulseBadgeTimer = window.setTimeout(() => {
-                pulseBadge.textContent = 'Drag · Click';
+                pulseBadge.textContent = 'Drag · Click to flip';
                 pulseBadge.classList.remove('is-pulsing');
-              }, 900);
+              }, 1100);
             },
           })
         : null;
 
     document.querySelectorAll<HTMLButtonElement>('.stage-mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const mode = (btn.dataset.mode || 'monolith') as SculptureMode;
+        const style = (btn.dataset.style || 'color') as PhotoStyle;
         document.querySelectorAll<HTMLButtonElement>('.stage-mode-btn').forEach(b => {
           const active = b === btn;
           b.classList.toggle('active', active);
           b.setAttribute('aria-selected', String(active));
         });
-        sculpture?.setMode(mode);
+        sculpture?.setPhotoStyle(style);
       });
     });
 
-    document.getElementById('pulseBtn')?.addEventListener('click', () => sculpture?.triggerPulse());
+    document.getElementById('flipCardBtn')?.addEventListener('click', () => sculpture?.flipCard());
 
     /* 3. Theme Toggle with Circular View-Transition VFX */
     const themeBtn = document.getElementById('themeToggle');
@@ -1209,6 +1208,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       if (countEl) countEl.textContent = String(cards.length).padStart(2, '0');
       if (totalEl && total > 0) totalEl.textContent = total.toLocaleString('en-US');
       if (heroCfEl && total > 0) heroCfEl.textContent = `${total.toLocaleString('en-US')}+`;
+      if (total > 0) sculpture?.updateStats({ downloads: `${total.toLocaleString('en-US')}+` });
 
       cards.forEach(card => {
         const slug = card.dataset.cfSlug || '';
@@ -1367,6 +1367,7 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
         if (user.public_repos != null) {
           if (rEl) rEl.textContent = String(user.public_repos);
           if (hRepo) hRepo.textContent = `${user.public_repos}`;
+          sculpture?.updateStats({ repos: user.public_repos });
         }
         if (user.followers != null && fEl) fEl.textContent = String(user.followers);
 
@@ -1442,8 +1443,8 @@ POST /verify  → check 6-digit OTP at every login</code></pre>
       },
       pulse: () => {
         effects.scrollTo('#top');
-        sculpture?.triggerPulse();
-        addLine('3D sculpture shockwave emitted.', 'line-ok');
+        sculpture?.flipCard();
+        addLine('3D portrait card flipped.', 'line-ok');
       },
       'sudo hire-me': () => {
         addLine('Access granted! Reach out: hongraksa097@gmail.com | t.me/ReaksaNamikaze', 'line-ok');

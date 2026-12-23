@@ -861,9 +861,9 @@ html.js .reveal-clip.is-in {
 .sculpture-viewport {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 0.96;
-  min-height: 320px;
-  max-height: 440px;
+  aspect-ratio: 1 / 1.04;
+  min-height: 360px;
+  max-height: 468px;
   cursor: grab;
   touch-action: pan-y;
   background:
